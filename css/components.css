@@ -1050,17 +1050,20 @@
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background-color: rgba(26, 26, 26, 0.5);
+  background-color: rgba(26, 26, 26, 0.65);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-lg);
+  padding: var(--space-lg, 24px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity var(--transition-base), visibility var(--transition-base);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  transition: opacity var(--transition-base, 0.3s ease), visibility var(--transition-base, 0.3s ease);
 }
 
 .modal-overlay.open,
@@ -1073,13 +1076,19 @@
 
 .modal {
   position: relative;
-  background-color: var(--color-white);
+  background-color: var(--color-white, #FFFFFF);
   max-width: 900px;
   width: 100%;
+  min-width: 0;
   max-height: 90vh;
+  margin: auto;
   overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  border-radius: 3px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
   transform: translateY(20px);
-  transition: transform var(--transition-base);
+  transition: transform var(--transition-base, 0.3s ease);
 }
 
 .modal-overlay.open .modal,
@@ -1090,30 +1099,66 @@
 
 .modal-close {
   position: absolute;
-  top: var(--space-md);
-  right: var(--space-md);
-  z-index: 10;
+  top: 14px;
+  right: 14px;
+  z-index: 50;
   width: 36px;
   height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-warm-white);
-  border: none;
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-beige, #E8E0D5);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   cursor: pointer;
-  transition: background-color var(--transition-base);
+  transition: all var(--transition-base, 0.2s ease);
   border-radius: 50%;
 }
 
 .modal-close:hover {
-  background-color: var(--color-beige);
+  background-color: var(--color-soft-black, #1A1A1A);
+  color: var(--color-white, #FFFFFF);
+  border-color: var(--color-soft-black, #1A1A1A);
 }
 
 .modal-close svg {
   width: 16px;
   height: 16px;
-  stroke: var(--color-charcoal);
+  stroke: currentColor;
   stroke-width: 2;
+}
+
+@media (max-width: 768px) {
+  .modal-overlay {
+    padding: 16px 12px;
+  }
+
+  .modal,
+  .quick-view-modal {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    max-height: calc(100vh - 32px);
+    margin: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-overlay {
+    padding: 10px 8px;
+  }
+
+  .modal,
+  .quick-view-modal {
+    max-height: calc(100vh - 20px);
+  }
+
+  .modal-close {
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+  }
 }
 
 /* ============================================================

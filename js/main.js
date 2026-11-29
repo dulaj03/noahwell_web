@@ -382,7 +382,12 @@
       overlay.setAttribute('aria-modal', 'true');
       overlay.innerHTML = `
         <div class="modal quick-view-modal-inner">
-          <button class="modal-close" id="quick-view-close" aria-label="Close quick view">&times;</button>
+          <button class="modal-close" id="quick-view-close" aria-label="Close quick view">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
           <div class="modal__content quick-view-content" id="quick-view-content"></div>
         </div>
       `;
