@@ -697,26 +697,28 @@
 
 .product-card-actions .quick-view-btn {
   width: 100%;
-  padding: 10px 14px;
+  padding: 12px 16px;
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: var(--color-soft-black, #1A1A1A);
-  border: 1px solid rgba(232, 224, 213, 0.8);
+  border: 1px solid rgba(232, 224, 213, 0.85);
   font-family: var(--font-body, 'Jost', sans-serif);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
   text-align: center;
-  transition: all 0.2s ease;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
 }
 
 .product-card-actions .quick-view-btn:hover {
   background: var(--color-soft-black, #1A1A1A);
   color: var(--color-white, #FFFFFF);
   border-color: var(--color-soft-black, #1A1A1A);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
 }
 
 .product-card-actions .add-to-cart-btn,
@@ -852,7 +854,6 @@
     opacity: 1;
     transform: translateY(0);
     pointer-events: auto;
-    gap: 4px;
     display: flex;
     flex-direction: column;
     z-index: 10;
@@ -860,19 +861,20 @@
 
   .product-card-actions .quick-view-btn {
     width: 100%;
-    height: 30px;
-    padding: 4px 6px;
-    font-size: 9.5px;
-    letter-spacing: 0.12em;
+    height: 36px;
+    padding: 6px 10px;
+    font-size: 10px;
+    letter-spacing: 0.14em;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.95);
     color: var(--color-soft-black, #1A1A1A);
     border: 1px solid rgba(232, 224, 213, 0.9);
-    border-radius: 1px;
+    border-radius: 2px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   }
 
   .product-card-actions .add-to-cart-btn,
@@ -1756,7 +1758,9 @@
 
 .holiday-sparkle {
   color: #D4AF37;
-  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   animation: holidaySparkle 2.6s ease-in-out infinite alternate;
 }
 
@@ -1816,9 +1820,17 @@
 }
 
 .festive-snow-toggle .snow-toggle-icon {
-  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: #8B7355;
-  transition: transform 0.4s ease;
+  transition: transform 0.4s ease, color 0.4s ease;
+}
+
+.festive-snow-toggle .snow-toggle-icon svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
 }
 
 .festive-snow-toggle:hover .snow-toggle-icon {

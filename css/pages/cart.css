@@ -261,9 +261,17 @@
 }
 
 .empty-cart-icon {
-  font-size: 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-bottom: 24px;
-  opacity: 0.6;
+  color: var(--color-taupe, #A89880);
+}
+
+.empty-cart-icon svg {
+  width: 60px;
+  height: 60px;
+  stroke: currentColor;
 }
 
 .empty-cart h2 {
@@ -449,14 +457,23 @@
   font-size: 0.75rem;
   color: var(--color-muted);
   letter-spacing: 0.04em;
-  margin-bottom: 6px;
-  line-height: 1.6;
+  margin-bottom: 8px;
+  line-height: 1.5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.secure-badges p svg {
+  color: var(--color-accent, #8B7355);
+  flex-shrink: 0;
 }
 
 .secure-badges p:first-child {
   font-weight: 500;
   color: var(--color-charcoal);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 /* ----------------------------------------------------------

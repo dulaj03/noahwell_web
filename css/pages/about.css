@@ -200,8 +200,29 @@
 }
 
 .value-card__icon {
-  font-size: 2rem;
-  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: var(--color-warm-white, #F5F4F0);
+  border: 1px solid var(--color-beige, #E8E0D5);
+  color: var(--color-accent, #8B7355);
+  transition: all var(--transition-base, 0.3s ease);
+}
+
+.value-card:hover .value-card__icon {
+  background: var(--color-soft-black, #1A1A1A);
+  border-color: var(--color-soft-black, #1A1A1A);
+  color: #FFFFFF;
+}
+
+.value-card__icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
 }
 
 .value-card__title {

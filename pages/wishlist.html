@@ -134,10 +134,17 @@
     }
 
     .wishlist-empty-icon {
-      font-size: 3rem;
       color: var(--color-taupe, #A89880);
       margin-bottom: 20px;
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wishlist-empty-icon svg {
+      width: 48px;
+      height: 48px;
+      stroke: currentColor;
     }
 
     .wishlist-empty-state h2 {
@@ -229,7 +236,11 @@
 
       <!-- Empty State -->
       <div id="wishlist-empty" class="wishlist-empty-state" style="display: none;">
-        <span class="wishlist-empty-icon">♡</span>
+        <span class="wishlist-empty-icon" aria-hidden="true">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
         <h2>YOUR WISHLIST IS EMPTY</h2>
         <p>You haven't saved any silhouettes yet. Discover our latest collection and tap the heart icon to save pieces you adore.</p>
         <a href="shop.html" class="btn btn-primary">EXPLORE THE COLLECTION</a>

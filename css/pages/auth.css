@@ -289,6 +289,13 @@
   transition: color 0.2s ease;
 }
 
+.toggle-password svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  pointer-events: none;
+}
+
 .toggle-password:hover {
   color: var(--color-soft-black, #1A1A1A);
 }

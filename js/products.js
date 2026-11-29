@@ -624,9 +624,6 @@
             <button class="quick-view-btn" type="button" onclick="event.stopPropagation(); event.preventDefault(); window.openQuickView && window.openQuickView(${product.id})">
               QUICK VIEW
             </button>
-            <button class="add-to-cart-btn" type="button" onclick="event.stopPropagation(); event.preventDefault(); window.addToCart && window.addToCart(${product.id}, '${product.sizes[0]}', '${product.colors[0]}', 1)">
-              + ADD TO BAG
-            </button>
           </div>
         </div>
         <div class="product-info product-card-info">

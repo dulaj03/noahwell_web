@@ -110,9 +110,17 @@
 <!-- Luxury Holiday Announcement Ribbon -->
 <div class="holiday-banner" id="holiday-banner">
   <div class="holiday-banner-inner">
-    <span class="holiday-sparkle">✦</span>
+    <span class="holiday-sparkle" aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+      </svg>
+    </span>
     <span class="holiday-text">THE HOLIDAY EDIT &bull; COMPLIMENTARY SIGNATURE GIFT PACKAGING &amp; EXPRESS DELIVERY &bull; CODE: <strong>NOEL</strong></span>
-    <span class="holiday-sparkle">✦</span>
+    <span class="holiday-sparkle" aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+      </svg>
+    </span>
   </div>
 </div>
 
@@ -322,7 +330,18 @@
 
     <!-- Festive Snowfall Toggle -->
     <button class="festive-snow-toggle active" id="festive-snow-toggle" aria-label="Toggle festive snowfall" aria-pressed="true" type="button" title="Toggle holiday snowfall">
-      <span class="snow-toggle-icon">❄</span>
+      <span class="snow-toggle-icon" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <line x1="12" y1="2" x2="12" y2="22"/>
+          <line x1="2" y1="12" x2="22" y2="12"/>
+          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+          <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/>
+          <polyline points="10 4 12 2 14 4"/>
+          <polyline points="10 20 12 22 14 20"/>
+          <polyline points="4 10 2 12 4 14"/>
+          <polyline points="20 10 22 12 20 14"/>
+        </svg>
+      </span>
       <span class="snow-toggle-text">Holiday Snow</span>
     </button>
 
