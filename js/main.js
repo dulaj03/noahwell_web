@@ -419,7 +419,7 @@
     content.innerHTML = `
       <div class="qv-grid">
         <div class="qv-gallery">
-          <img src="${product.image}" alt="${product.name}" class="qv-main-img" id="qv-main-img" />
+          <img src="${product.image}" alt="${product.name}" class="qv-main-img" id="qv-main-img" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80';" />
         </div>
         <div class="qv-details">
           <span class="qv-category">${product.subcategory || product.category}</span>

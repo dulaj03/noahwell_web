@@ -353,10 +353,22 @@
   /* ─────────────────────────────────────────────
      Footer Newsletter Handler
   ───────────────────────────────────────────── */
-  window.handleFooterNewsletter = function (e) {
+  window.handleFooterNewsletter = async function (e) {
     e.preventDefault();
     const input = e.target.querySelector('input[type="email"]');
     if (!input || !input.value.trim()) return;
+    const email = input.value.trim();
+
+    if (window.NoahvelleAPI && typeof window.NoahvelleAPI.subscribeNewsletter === 'function') {
+      const res = await window.NoahvelleAPI.subscribeNewsletter(email);
+      if (res && res.status === 'success') {
+        if (typeof window.showToast === 'function') {
+          window.showToast(res.message || "Welcome to the NOAHVELLE Edit! You're on the list.", 'success');
+        }
+        input.value = '';
+        return;
+      }
+    }
 
     if (typeof window.showToast === 'function') {
       window.showToast("Welcome to the NOAHVELLE Edit! You're on the list.", 'success');

@@ -248,17 +248,175 @@
     });
 
     const checkoutBtn = document.getElementById('checkout-btn');
-    if (checkoutBtn) {
-      checkoutBtn.addEventListener('click', function () {
-        const cart = loadCart();
-        if (cart.length === 0) {
-          if (typeof window.showToast === 'function') {
-            window.showToast('Your bag is currently empty.', 'error');
-          }
-          return;
-        }
+    const checkoutModal = document.getElementById('checkout-modal');
+    const checkoutClose = document.getElementById('checkout-close');
+    const checkoutForm = document.getElementById('checkout-form');
+    const orderSuccessView = document.getElementById('order-success-view');
+
+    function openCheckoutModal() {
+      const cart = loadCart();
+      if (cart.length === 0) {
         if (typeof window.showToast === 'function') {
-          window.showToast('Proceeding to checkout — connecting to secure gateway...', 'info');
+          window.showToast('Your bag is currently empty.', 'error');
+        }
+        return;
+      }
+
+      if (!checkoutModal) return;
+
+      // Prefill user details if available
+      const user = window.getCurrentUser ? window.getCurrentUser() : null;
+      if (user) {
+        const nameInput = document.getElementById('checkout-name');
+        const emailInput = document.getElementById('checkout-email');
+        const phoneInput = document.getElementById('checkout-phone');
+        const addressInput = document.getElementById('checkout-address');
+        const cityInput = document.getElementById('checkout-city');
+
+        if (nameInput && !nameInput.value) nameInput.value = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+        if (emailInput && !emailInput.value) emailInput.value = user.email || '';
+        if (phoneInput && !phoneInput.value) phoneInput.value = user.phone || '';
+        if (addressInput && !addressInput.value) addressInput.value = user.address || '';
+        if (cityInput && !cityInput.value) cityInput.value = user.city || 'Colombo';
+      }
+
+      // Calculate totals
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const shipping = subtotal >= 10000 || subtotal === 0 ? 0 : 350;
+      const total = subtotal + shipping;
+
+      const subtotalEl = document.getElementById('modal-subtotal');
+      const shippingEl = document.getElementById('modal-shipping');
+      const totalEl = document.getElementById('modal-total');
+
+      if (subtotalEl) subtotalEl.textContent = format(subtotal);
+      if (shippingEl) shippingEl.textContent = shipping === 0 ? 'Complimentary' : format(shipping);
+      if (totalEl) totalEl.textContent = format(total);
+
+      // Reset view
+      if (checkoutForm) checkoutForm.style.display = 'block';
+      if (orderSuccessView) orderSuccessView.style.display = 'none';
+
+      checkoutModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCheckoutModal() {
+      if (checkoutModal) {
+        checkoutModal.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+    }
+
+    if (checkoutBtn) {
+      checkoutBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        openCheckoutModal();
+      });
+    }
+
+    if (checkoutClose) {
+      checkoutClose.addEventListener('click', closeCheckoutModal);
+    }
+
+    if (checkoutModal) {
+      checkoutModal.addEventListener('click', function (e) {
+        if (e.target === checkoutModal) closeCheckoutModal();
+      });
+    }
+
+    // Handle Order Submission
+    if (checkoutForm) {
+      checkoutForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const cart = loadCart();
+        if (cart.length === 0) return;
+
+        const submitBtn = document.getElementById('submit-order-btn');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'CONNECTING TO ATELIER...';
+        }
+
+        const name = document.getElementById('checkout-name').value.trim();
+        const email = document.getElementById('checkout-email').value.trim();
+        const phone = document.getElementById('checkout-phone').value.trim();
+        const address = document.getElementById('checkout-address').value.trim();
+        const city = document.getElementById('checkout-city').value.trim();
+        const paymentMethod = document.getElementById('checkout-payment').value;
+        const notes = document.getElementById('checkout-notes') ? document.getElementById('checkout-notes').value.trim() : '';
+
+        const orderData = {
+          name,
+          email,
+          phone,
+          address,
+          city,
+          payment_method: paymentMethod,
+          notes,
+          items: cart
+        };
+
+        try {
+          if (window.NoahvelleAPI && typeof window.NoahvelleAPI.createOrder === 'function') {
+            const res = await window.NoahvelleAPI.createOrder(orderData);
+            if (res && res.status === 'success' && res.order) {
+              // Empty bag
+              saveCart([]);
+              updateCartBadge();
+              renderCartPage();
+
+              // Show success view
+              if (checkoutForm) checkoutForm.style.display = 'none';
+              if (orderSuccessView) {
+                orderSuccessView.style.display = 'block';
+                const confirmedNum = document.getElementById('confirmed-order-number');
+                if (confirmedNum) confirmedNum.textContent = res.order.order_number;
+              }
+
+              if (typeof window.showToast === 'function') {
+                window.showToast(`Order ${res.order.order_number} confirmed!`, 'success');
+              }
+              return;
+            } else if (res && res.status === 'error' && !res.networkError) {
+              if (typeof window.showToast === 'function') {
+                window.showToast(res.message || 'Unable to place order.', 'error');
+              }
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'CONFIRM & PLACE ORDER';
+              }
+              return;
+            }
+          }
+
+          // Fallback demo order placement
+          const demoOrderNum = 'NV-' + Math.floor(100000 + Math.random() * 900000);
+          saveCart([]);
+          updateCartBadge();
+          renderCartPage();
+
+          if (checkoutForm) checkoutForm.style.display = 'none';
+          if (orderSuccessView) {
+            orderSuccessView.style.display = 'block';
+            const confirmedNum = document.getElementById('confirmed-order-number');
+            if (confirmedNum) confirmedNum.textContent = demoOrderNum;
+          }
+
+          if (typeof window.showToast === 'function') {
+            window.showToast(`Order ${demoOrderNum} confirmed!`, 'success');
+          }
+
+        } catch (err) {
+          console.error('[Noahvelle] Order error:', err);
+          if (typeof window.showToast === 'function') {
+            window.showToast('Something went wrong placing your order. Please try again.', 'error');
+          }
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'CONFIRM & PLACE ORDER';
+          }
         }
       });
     }

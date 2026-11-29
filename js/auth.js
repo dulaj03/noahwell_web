@@ -116,7 +116,7 @@
     // Login Form Validation & Submit
     const loginForm = document.getElementById('login-form');
     if (loginForm) {
-      loginForm.addEventListener('submit', function (e) {
+      loginForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         clearErrors();
 
@@ -142,7 +142,36 @@
 
         if (hasError) return;
 
-        // Success login
+        // Connect to live PHP backend if available
+        if (window.NoahvelleAPI && typeof window.NoahvelleAPI.login === 'function') {
+          const res = await window.NoahvelleAPI.login(email, password);
+          if (res && res.status === 'success' && res.user) {
+            const user = {
+              firstName: res.user.first_name,
+              lastName: res.user.last_name,
+              email: res.user.email,
+              phone: res.user.phone || '',
+              address: res.user.address || '',
+              city: res.user.city || '',
+              postalCode: res.user.postal_code || ''
+            };
+            saveCurrentUser(user);
+
+            if (typeof window.showToast === 'function') {
+              window.showToast(`Welcome back, ${user.firstName}!`, 'success');
+            }
+
+            setTimeout(() => {
+              window.location.href = 'account.html';
+            }, 800);
+            return;
+          } else if (res && res.status === 'error' && !res.networkError) {
+            showError('login-password-error', res.message || 'Invalid email or password.');
+            return;
+          }
+        }
+
+        // Demo fallback
         let user = getCurrentUser();
         if (user.email !== email) {
           user = { ...user, email: email, firstName: email.split('@')[0] };
@@ -162,7 +191,7 @@
     // Signup Form Validation & Submit
     const signupForm = document.getElementById('signup-form');
     if (signupForm) {
-      signupForm.addEventListener('submit', function (e) {
+      signupForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         clearErrors();
 
@@ -204,6 +233,41 @@
 
         if (hasError) return;
 
+        // Connect to live PHP backend if available
+        if (window.NoahvelleAPI && typeof window.NoahvelleAPI.register === 'function') {
+          const res = await window.NoahvelleAPI.register({
+            first_name: first,
+            last_name: last,
+            email: email,
+            password: pass
+          });
+
+          if (res && res.status === 'success' && res.user) {
+            const newUser = {
+              firstName: res.user.first_name,
+              lastName: res.user.last_name,
+              email: res.user.email,
+              phone: res.user.phone || '',
+              address: '',
+              city: ''
+            };
+            saveCurrentUser(newUser);
+
+            if (typeof window.showToast === 'function') {
+              window.showToast('Account created! Welcome to NOAHVELLE.', 'success');
+            }
+
+            setTimeout(() => {
+              window.location.href = 'account.html';
+            }, 1000);
+            return;
+          } else if (res && res.status === 'error' && !res.networkError) {
+            showError('signup-email-error', res.message || 'Unable to create account.');
+            return;
+          }
+        }
+
+        // Demo fallback
         const newUser = {
           firstName: first,
           lastName: last,

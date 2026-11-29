@@ -14,7 +14,7 @@
     let selectedCategories = [];
     let selectedSizes = [];
     let selectedColors = [];
-    let maxPrice = 500;
+    let maxPrice = 10000;
     let inStockOnly = false;
     let minRating = 0;
     let sortOrder = 'featured';
@@ -159,7 +159,7 @@
       selectedCategories = [];
       selectedSizes = [];
       selectedColors = [];
-      maxPrice = 500;
+      maxPrice = 10000;
       inStockOnly = false;
       minRating = 0;
       sortOrder = 'featured';
@@ -174,8 +174,8 @@
       });
 
       if (priceRange) {
-        priceRange.value = 500;
-        if (priceDisplay) priceDisplay.textContent = 'LKR 500';
+        priceRange.value = 10000;
+        if (priceDisplay) priceDisplay.textContent = 'LKR 10,000';
       }
 
       if (sortSelect) sortSelect.value = 'featured';
@@ -250,7 +250,12 @@
 
       // 1. Category filter
       if (selectedCategories.length > 0) {
-        filtered = filtered.filter(p => selectedCategories.includes(p.category.toLowerCase()));
+        filtered = filtered.filter(p => {
+          return selectedCategories.some(c => 
+            p.category.toLowerCase() === c || 
+            (Array.isArray(p.tags) && p.tags.includes(c))
+          );
+        });
       } else if (activeCategory && activeCategory !== 'all') {
         if (activeCategory === 'new-arrivals' || activeCategory === 'new') {
           filtered = filtered.filter(p => p.isNew);
@@ -259,15 +264,31 @@
         } else if (activeCategory === 'women') {
           // All women's fashion
         } else {
-          filtered = filtered.filter(p => p.category.toLowerCase() === activeCategory || p.tags.includes(activeCategory));
+          filtered = filtered.filter(p => p.category.toLowerCase() === activeCategory || (Array.isArray(p.tags) && p.tags.includes(activeCategory)));
         }
       }
 
-      // 2. Sizes
+      // 2. Sizes (maps XS->UK 6, S->UK 8, M->UK 10, L->UK 12, XL->UK 14)
       if (selectedSizes.length > 0) {
+        const sizeEquiv = {
+          'XS': ['XS', 'UK 6', '6'],
+          'S': ['S', 'UK 8', '8'],
+          'M': ['M', 'UK 10', '10'],
+          'L': ['L', 'UK 12', '12'],
+          'XL': ['XL', 'UK 14', '14'],
+          'XXL': ['XXL', 'UK 16', '16']
+        };
+        const expandedSelected = new Set();
+        selectedSizes.forEach(s => {
+          const up = s.toUpperCase();
+          expandedSelected.add(up);
+          if (sizeEquiv[up]) {
+            sizeEquiv[up].forEach(eq => expandedSelected.add(eq.toUpperCase()));
+          }
+        });
         filtered = filtered.filter(p => {
           if (!p.sizes) return false;
-          return p.sizes.some(s => selectedSizes.includes(s.toUpperCase()));
+          return p.sizes.some(s => expandedSelected.has(s.toUpperCase()));
         });
       }
 
@@ -344,8 +365,19 @@
 
     // Initial render
     applyFilters();
+
+    // Re-render when live products are loaded from POS database
+    const handleLiveProducts = () => {
+      applyFilters();
+    };
+    document.addEventListener('noahvelle:products-loaded', handleLiveProducts);
+    window.addEventListener('noahvelle:products-loaded', handleLiveProducts);
   }
 
-  document.addEventListener('DOMContentLoaded', initShopFilters);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initShopFilters);
+  } else {
+    initShopFilters();
+  }
 
 })();

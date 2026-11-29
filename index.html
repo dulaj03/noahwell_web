@@ -411,12 +411,13 @@
   <!-- ============================================================
        SCRIPTS
        ============================================================ -->
-  <script src="js/main.js"></script>
-  <script src="js/products.js"></script>
-  <script src="js/cart.js"></script>
-  <script src="js/wishlist.js"></script>
-  <script src="js/search.js"></script>
-  <script src="js/components.js"></script>
+  <script src="js/main.js?v=2.1"></script>
+  <script src="js/api.js?v=2.1"></script>
+  <script src="js/products.js?v=2.1"></script>
+  <script src="js/cart.js?v=2.1"></script>
+  <script src="js/wishlist.js?v=2.1"></script>
+  <script src="js/search.js?v=2.1"></script>
+  <script src="js/components.js?v=2.1"></script>
 
   <!-- Home-page inline bootstrap -->
   <script>
@@ -468,28 +469,41 @@
       })();
 
       /* ---- Featured Products ---- */
-      (function renderFeatured() {
+      function updateFeaturedGrid(items) {
         var grid = document.getElementById('featured-products-grid');
-        if (!grid) return;
-        // products array provided by products.js; renderProductCards is provided by products.js
-        if (typeof renderProductCards === 'function' && typeof products !== 'undefined') {
-          var featured = products.slice(0, 8);
-          renderProductCards(featured, grid);
-        }
-      })();
+        if (!grid || typeof renderProductCards !== 'function') return;
+        var list = items || (typeof products !== 'undefined' ? products : []);
+        var featured = list.slice(0, 8);
+        renderProductCards(featured, grid);
+      }
 
       /* ---- New Arrivals Slider ---- */
-      (function renderNewArrivals() {
+      function updateNewArrivalsTrack(items) {
         var track = document.getElementById('new-arrivals-track');
-        if (!track) return;
-        if (typeof renderProductCards === 'function' && typeof products !== 'undefined') {
-          var newItems = products.filter(function (p) { return p.isNew; }).slice(0, 8);
-          renderProductCards(newItems, track, true); // true = slider mode
-        }
+        if (!track || typeof renderProductCards !== 'function') return;
+        var list = items || (typeof products !== 'undefined' ? products : []);
+        var newItems = list.filter(function (p) { return p.isNew; });
+        if (newItems.length === 0) newItems = list.slice(8, 16);
+        renderProductCards(newItems, track, true);
+      }
 
+      updateFeaturedGrid();
+      updateNewArrivalsTrack();
+
+      // Listen for live POS products from database
+      document.addEventListener('noahvelle:products-loaded', function (e) {
+        var liveList = e.detail || window.PRODUCTS;
+        if (liveList && liveList.length > 0) {
+          updateFeaturedGrid(liveList);
+          updateNewArrivalsTrack(liveList);
+        }
+      });
+
+      (function initArrivalsNav() {
+        var track = document.getElementById('new-arrivals-track');
         var prevBtn = document.getElementById('arrivals-prev');
         var nextBtn = document.getElementById('arrivals-next');
-        if (!prevBtn || !nextBtn) return;
+        if (!prevBtn || !nextBtn || !track) return;
 
         var scrollAmount = 300;
         prevBtn.addEventListener('click', function () {
@@ -504,7 +518,7 @@
       (function initNewsletter() {
         var form = document.getElementById('newsletter-form');
         if (!form) return;
-        form.addEventListener('submit', function (e) {
+        form.addEventListener('submit', async function (e) {
           e.preventDefault();
           var emailInput = document.getElementById('newsletter-email');
           var email = emailInput ? emailInput.value.trim() : '';
@@ -516,6 +530,18 @@
             if (emailInput) emailInput.focus();
             return;
           }
+
+          if (window.NoahvelleAPI && typeof window.NoahvelleAPI.subscribeNewsletter === 'function') {
+            const res = await window.NoahvelleAPI.subscribeNewsletter(email);
+            if (res && res.status === 'success') {
+              if (typeof window.showToast === 'function') {
+                window.showToast(res.message || 'Welcome to the NOAHVELLE Edit! Check your inbox soon.', 'success');
+              }
+              form.reset();
+              return;
+            }
+          }
+
           if (typeof window.showToast === 'function') {
             window.showToast('Welcome to the NOAHVELLE Edit! Check your inbox soon.', 'success');
           }

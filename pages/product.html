@@ -426,12 +426,13 @@
   <div id="footer-placeholder"></div>
 
   <!-- ===== CORE SCRIPTS ===== -->
-  <script src="../js/main.js"></script>
-  <script src="../js/products.js"></script>
-  <script src="../js/cart.js"></script>
-  <script src="../js/wishlist.js"></script>
-  <script src="../js/search.js"></script>
-  <script src="../js/components.js"></script>
+  <script src="../js/main.js?v=2.1"></script>
+  <script src="../js/api.js?v=2.1"></script>
+  <script src="../js/products.js?v=2.1"></script>
+  <script src="../js/cart.js?v=2.1"></script>
+  <script src="../js/wishlist.js?v=2.1"></script>
+  <script src="../js/search.js?v=2.1"></script>
+  <script src="../js/components.js?v=2.1"></script>
 
   <!-- ===== PRODUCT DETAILS PAGE LOGIC ===== -->
   <script>
@@ -529,12 +530,16 @@
       if (activeImg && galleryPhotos.length) {
         activeImg.src = galleryPhotos[0];
         activeImg.alt = `${product.name} primary atelier view`;
+        activeImg.onerror = function () {
+          this.onerror = null;
+          this.src = 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80';
+        };
       }
 
       if (thumbsContainer) {
         thumbsContainer.innerHTML = galleryPhotos.map((url, idx) => `
           <button class="pdp-thumb-btn ${idx === 0 ? 'active' : ''}" data-index="${idx}" aria-label="View photo ${idx + 1}" type="button">
-            <img src="${url}" alt="${product.name} angle ${idx + 1}" loading="lazy" />
+            <img src="${url}" alt="${product.name} angle ${idx + 1}" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80';" />
           </button>
         `).join('');
 
@@ -745,12 +750,24 @@
       }
 
       if (reviewForm) {
-        reviewForm.addEventListener('submit', (e) => {
+        reviewForm.addEventListener('submit', async (e) => {
           e.preventDefault();
           const name = document.getElementById('review-name').value;
           const headline = document.getElementById('review-headline').value;
           const body = document.getElementById('review-body').value;
           const rating = parseInt(document.getElementById('review-rating').value, 10);
+
+          if (window.NoahvelleAPI && typeof window.NoahvelleAPI.submitReview === 'function') {
+            const user = window.getCurrentUser ? window.getCurrentUser() : null;
+            await window.NoahvelleAPI.submitReview({
+              product_id: product.id,
+              reviewer_name: name,
+              reviewer_email: user ? user.email : 'client@noahvelle.com',
+              rating: rating,
+              title: headline,
+              comment: body
+            });
+          }
 
           const newCard = document.createElement('div');
           newCard.className = 'pdp-review-card';
@@ -794,6 +811,9 @@
     } else {
       initProductDetailsPage();
     }
+
+    // Re-initialize once live POS catalog finishes loading asynchronously
+    window.addEventListener('noahvelle:products-loaded', initProductDetailsPage);
   </script>
 
 </body>
