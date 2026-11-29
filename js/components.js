@@ -24,6 +24,7 @@
     account: `${PAGES_PATH}account.html`,
     cart: `${PAGES_PATH}cart.html`,
     login: `${PAGES_PATH}login.html`,
+    product: `${PAGES_PATH}product.html`,
     privacy: `${PAGES_PATH}privacy-policy.html`
   };
 

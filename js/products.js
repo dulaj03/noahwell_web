@@ -496,9 +496,98 @@
   };
   if (!window.formatPrice) window.formatPrice = formatPrice;
 
+  // URL navigation helper for dedicated product details page
+  window.getProductUrl = function (productId) {
+    const path = window.location.pathname.replace(/\\/g, '/');
+    const isInsidePages = path.includes('/pages/') || (!path.endsWith('index.html') && window.location.href.includes('/pages/'));
+    return (isInsidePages ? 'product.html' : 'pages/product.html') + `?id=${productId}`;
+  };
+
+  // Curated 4-photo multi-angle editorial gallery per piece
+  window.getProductImages = function (product) {
+    if (!product) return [];
+    if (product.images && Array.isArray(product.images) && product.images.length >= 4) {
+      return product.images;
+    }
+
+    const categoryGalleries = {
+      dresses: [
+        'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=80'
+      ],
+      jackets: [
+        'https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=80'
+      ],
+      tops: [
+        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=900&q=80'
+      ],
+      bottoms: [
+        'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1551803091-e20673f15770?auto=format&fit=crop&w=900&q=80'
+      ],
+      shoes: [
+        'https://images.unsplash.com/photo-1560343090-f0409e92791a?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1512374382149-233c42b661ac?auto=format&fit=crop&w=900&q=80'
+      ],
+      accessories: [
+        'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80'
+      ]
+    };
+
+    const extras = categoryGalleries[product.category] || [
+      'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=900&q=80'
+    ];
+
+    return [
+      product.image,
+      product.hoverImage,
+      extras[0],
+      extras[1]
+    ].filter(Boolean);
+  };
+
+  // Curated verified atelier reviews for PDP
+  window.getProductReviews = function (productId) {
+    const defaultReviews = [
+      {
+        author: "Camille de Vance",
+        verified: true,
+        rating: 5,
+        date: "November 18, 2026",
+        title: "Breathtaking drape and immaculate stitching",
+        comment: "The cut of this piece is exceptional. The hand-feel of the fabric possesses that rare weight that falls effortlessly without clinging. Truly feels bespoke.",
+        fit: "True to size"
+      },
+      {
+        author: "Eleanor Sterling",
+        verified: true,
+        rating: 5,
+        date: "November 12, 2026",
+        title: "Exceeded my highest expectations",
+        comment: "Arrived wrapped in the signature NOAHVELLE linen dust bag and rigid box. The attention to detail on the French seams is on par with couture houses in Paris.",
+        fit: "True to size"
+      },
+      {
+        author: "Vivianna S.",
+        verified: true,
+        rating: 5,
+        date: "October 29, 2026",
+        title: "Understated elegance at its finest",
+        comment: "I have worn this both for formal evening gatherings and styled casually under a cashmere trench. The versatile color nuance looks even better in natural light.",
+        fit: "Relaxed fluid fit"
+      }
+    ];
+    return defaultReviews;
+  };
+
   // Generate HTML string for single product card
   window.renderProductCard = function (product, isSlider = false) {
     const isWish = window.isWishlisted ? window.isWishlisted(product.id) : false;
+    const productUrl = window.getProductUrl ? window.getProductUrl(product.id) : `pages/product.html?id=${product.id}`;
     const badgeHtml = product.isOnSale
       ? `<span class="badge badge-sale">-${product.discountPercent}%</span>`
       : product.isFeatured
@@ -521,27 +610,30 @@
           <button class="wishlist-btn ${isWish ? 'active wishlisted' : ''}" 
                   aria-label="${isWish ? 'Remove from wishlist' : 'Add to wishlist'}" 
                   data-id="${product.id}" 
+                  type="button"
                   onclick="event.stopPropagation(); window.toggleWishlist && window.toggleWishlist(${product.id})">
             <svg viewBox="0 0 24 24" fill="${isWish ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
             </svg>
           </button>
-          <div class="product-img-wrap product-card-image-wrap" onclick="window.openQuickView && window.openQuickView(${product.id})">
+          <a href="${productUrl}" class="product-img-wrap product-card-image-wrap" aria-label="View ${product.name} details">
             <img class="product-img-main product-card-img" src="${product.image}" alt="${product.name}" loading="lazy" />
             <img class="product-img-hover product-card-img-hover" src="${product.hoverImage}" alt="${product.name} alternate view" loading="lazy" />
-          </div>
+          </a>
           <div class="product-card-actions">
-            <button class="quick-view-btn" onclick="event.stopPropagation(); window.openQuickView && window.openQuickView(${product.id})">
+            <button class="quick-view-btn" type="button" onclick="event.stopPropagation(); event.preventDefault(); window.openQuickView && window.openQuickView(${product.id})">
               QUICK VIEW
             </button>
-            <button class="add-to-cart-btn" onclick="event.stopPropagation(); window.addToCart && window.addToCart(${product.id}, '${product.sizes[0]}', '${product.colors[0]}', 1)">
+            <button class="add-to-cart-btn" type="button" onclick="event.stopPropagation(); event.preventDefault(); window.addToCart && window.addToCart(${product.id}, '${product.sizes[0]}', '${product.colors[0]}', 1)">
               + ADD TO BAG
             </button>
           </div>
         </div>
-        <div class="product-info product-card-info" onclick="window.openQuickView && window.openQuickView(${product.id})">
+        <div class="product-info product-card-info">
           <span class="product-category product-card-category">${product.subcategory || product.category}</span>
-          <h3 class="product-name product-card-title">${product.name}</h3>
+          <h3 class="product-name product-card-title">
+            <a href="${productUrl}">${product.name}</a>
+          </h3>
           <div class="product-rating product-card-rating" title="Rated ${product.rating} out of 5">
             <span class="stars">${renderStars(product.rating)}</span>
             <span class="rating-count">(${product.reviewCount})</span>

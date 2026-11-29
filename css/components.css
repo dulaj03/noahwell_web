@@ -549,6 +549,8 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
+  display: block;
+  text-decoration: none;
 }
 
 /* Base image */
@@ -771,6 +773,14 @@
   line-height: 1.35;
   margin: 0 0 6px;
   transition: color 0.2s ease;
+}
+
+.product-name a,
+.product-title a,
+.product-card-title a {
+  color: inherit;
+  text-decoration: none;
+  display: block;
 }
 
 .product-card:hover .product-name,

@@ -169,18 +169,13 @@
       </div>
     `;
 
-    // Click handler on search result item -> open Quick View or navigate
+    // Click handler on search result item -> navigate directly to dedicated product page
     resultsContainer.querySelectorAll('.search-result-item').forEach(item => {
       const id = parseInt(item.getAttribute('data-id'), 10);
       item.addEventListener('click', () => {
         closeSearch();
-        if (typeof window.openQuickView === 'function') {
-          window.openQuickView(id);
-        } else {
-          // If on subpage or quick view not present
-          const isPages = window.location.pathname.includes('/pages/');
-          window.location.href = (isPages ? 'shop.html' : 'pages/shop.html') + `?highlight=${id}`;
-        }
+        const productUrl = window.getProductUrl ? window.getProductUrl(id) : ((window.location.pathname.includes('/pages/') ? 'product.html' : 'pages/product.html') + `?id=${id}`);
+        window.location.href = productUrl;
       });
       item.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {

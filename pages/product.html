@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NOAHVELLE — Luxury Fashion Product Details. Refined silhouettes, pure silks, and tailored outerwear." />
+  <title id="pdp-meta-title">NOAHVELLE — Product Details</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages/product.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+</head>
+<body class="pdp-body">
+
+  <!-- ===== SHARED HEADER (Injected by components.js) ===== -->
+  <div id="header-placeholder"></div>
+
+  <!-- ===== TOAST CONTAINER ===== -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ===== BREADCRUMBS ===== -->
+  <div class="pdp-breadcrumbs-bar">
+    <div class="container">
+      <nav class="pdp-breadcrumbs" aria-label="Breadcrumb">
+        <a href="../index.html">HOME</a>
+        <span class="crumb-separator">/</span>
+        <a href="shop.html">SHOP</a>
+        <span class="crumb-separator">/</span>
+        <a href="shop.html" id="crumb-category">COLLECTION</a>
+        <span class="crumb-separator">/</span>
+        <span class="crumb-current" id="crumb-product-name">PRODUCT</span>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ===== MAIN PRODUCT SHOWCASE ===== -->
+  <main class="pdp-main-content">
+    <div class="container">
+      <div class="pdp-layout" id="pdp-layout">
+        
+        <!-- Left: Interactive Gallery -->
+        <div class="pdp-gallery-column">
+          <div class="pdp-gallery-sticky">
+            
+            <!-- Main Hero Image Showcase -->
+            <div class="pdp-main-image-container">
+              <div class="pdp-badge-slot" id="pdp-badge-slot"></div>
+              <button class="pdp-wishlist-toggle" id="pdp-wishlist-toggle" aria-label="Save to wishlist" title="Save to wishlist" type="button">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              
+              <div class="pdp-image-zoom-wrap" id="pdp-image-zoom-wrap">
+                <img id="pdp-active-img" class="pdp-active-img" src="" alt="NOAHVELLE Piece" />
+              </div>
+
+              <div class="pdp-image-zoom-hint">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                <span>Roll over image to explore craftsmanship</span>
+              </div>
+            </div>
+
+            <!-- Thumbnail Navigation Strip -->
+            <div class="pdp-thumbnails-strip" id="pdp-thumbnails-strip" aria-label="Alternative views">
+              <!-- Injected by JS -->
+            </div>
+
+            <!-- Atelier Craftsmanship Note -->
+            <div class="pdp-craft-note">
+              <span class="craft-icon">✦</span>
+              <p>Every NOAHVELLE silhouette is cut in limited runs with zero-waste pattern drafting and finished by master artisans.</p>
+            </div>
+
+          </div><!-- /.pdp-gallery-sticky -->
+        </div><!-- /.pdp-gallery-column -->
+
+        <!-- Right: Editorial Details & Purchasing Controls -->
+        <div class="pdp-details-column">
+          <div class="pdp-details-inner">
+            
+            <div class="pdp-header-meta">
+              <span class="pdp-category-tag" id="pdp-category-tag">SILHOUETTE</span>
+              <h1 class="pdp-title" id="pdp-title">Piece Title</h1>
+              
+              <div class="pdp-reviews-summary">
+                <div class="pdp-stars" id="pdp-stars">★★★★★</div>
+                <span class="pdp-rating-num" id="pdp-rating-num">5.0</span>
+                <span class="pdp-reviews-count" id="pdp-reviews-count">(0 reviews)</span>
+                <a href="#pdp-reviews-section" class="pdp-jump-reviews">Read verified reviews</a>
+              </div>
+            </div>
+
+            <!-- Pricing Block -->
+            <div class="pdp-pricing-row" id="pdp-pricing-row">
+              <span class="pdp-price-current" id="pdp-price-current">LKR 0.00</span>
+              <span class="pdp-price-old" id="pdp-price-old"></span>
+              <span class="pdp-discount-pill" id="pdp-discount-pill"></span>
+            </div>
+
+            <!-- Description -->
+            <p class="pdp-description" id="pdp-description">
+              Garment description loading...
+            </p>
+
+            <!-- Color Options -->
+            <div class="pdp-option-block" id="pdp-color-block">
+              <div class="pdp-option-header">
+                <span class="pdp-option-label">COLOR:</span>
+                <span class="pdp-option-selected" id="pdp-selected-color-label">Default</span>
+              </div>
+              <div class="pdp-color-swatches" id="pdp-color-swatches">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- Size Options -->
+            <div class="pdp-option-block" id="pdp-size-block">
+              <div class="pdp-option-header">
+                <span class="pdp-option-label">SELECT SIZE:</span>
+                <button type="button" class="pdp-size-guide-link" id="pdp-size-guide-btn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="10" rx="1"/><line x1="6" y1="7" x2="6" y2="12"/><line x1="10" y1="7" x2="10" y2="10"/><line x1="14" y1="7" x2="14" y2="12"/><line x1="18" y1="7" x2="18" y2="10"/></svg>
+                  Size Guide
+                </button>
+              </div>
+              <div class="pdp-size-pills" id="pdp-size-pills">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- Quantity & Primary Purchase Buttons -->
+            <div class="pdp-purchase-actions">
+              <div class="pdp-qty-counter" aria-label="Select quantity">
+                <button type="button" class="pdp-qty-btn" id="pdp-qty-minus" aria-label="Decrease quantity">−</button>
+                <span class="pdp-qty-val" id="pdp-qty-val">1</span>
+                <button type="button" class="pdp-qty-btn" id="pdp-qty-plus" aria-label="Increase quantity">+</button>
+              </div>
+
+              <button type="button" class="btn btn-primary btn-full pdp-add-to-bag-btn" id="pdp-add-to-bag-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+                ADD TO BAG
+              </button>
+            </div>
+
+            <!-- Value Guarantees -->
+            <div class="pdp-perks-grid">
+              <div class="pdp-perk-item">
+                <span class="perk-icon">✨</span>
+                <div>
+                  <strong>Complimentary Shipping</strong>
+                  <p>On all boutique orders over LKR 150.00 with tracked priority courier.</p>
+                </div>
+              </div>
+              <div class="pdp-perk-item">
+                <span class="perk-icon">🎁</span>
+                <div>
+                  <strong>Signature Gift Box</strong>
+                  <p>Hand-wrapped with acid-free tissue paper and embossed silk ribbon.</p>
+                </div>
+              </div>
+              <div class="pdp-perk-item">
+                <span class="perk-icon">↺</span>
+                <div>
+                  <strong>Hassle-Free 30-Day Returns</strong>
+                  <p>Complimentary doorstep return collection upon request.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Luxury Accordions -->
+            <div class="pdp-accordions" id="pdp-accordions">
+              
+              <div class="pdp-accordion-item">
+                <button class="pdp-accordion-trigger" aria-expanded="true" type="button">
+                  <span>SILHOUETTE &amp; FIT</span>
+                  <span class="accordion-arrow">−</span>
+                </button>
+                <div class="pdp-accordion-body" style="display: block;">
+                  <ul class="pdp-detail-list" id="pdp-fit-list">
+                    <li>Designed for a refined, fluid silhouette that drapes naturally.</li>
+                    <li>Model is 178cm / 5'10" and wearing size S.</li>
+                    <li>Tailored French seams and reinforced stress points for lasting poise.</li>
+                    <li>Fits true to European size measurements.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="pdp-accordion-item">
+                <button class="pdp-accordion-trigger" aria-expanded="false" type="button">
+                  <span>FABRIC &amp; CARE GUIDANCE</span>
+                  <span class="accordion-arrow">+</span>
+                </button>
+                <div class="pdp-accordion-body" style="display: none;">
+                  <ul class="pdp-detail-list">
+                    <li>100% sustainably cultivated natural fiber blend.</li>
+                    <li>Dry clean or gentle hand wash cold with silk/wool detergent.</li>
+                    <li>Do not bleach. Lay flat to dry away from direct sunlight.</li>
+                    <li>Cool iron inside out or steam gently at low setting.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="pdp-accordion-item">
+                <button class="pdp-accordion-trigger" aria-expanded="false" type="button">
+                  <span>COMPLIMENTARY SHIPPING &amp; PACKAGING</span>
+                  <span class="accordion-arrow">+</span>
+                </button>
+                <div class="pdp-accordion-body" style="display: none;">
+                  <p class="accordion-prose">
+                    Orders are prepared and dispatched from our atelier within 24 business hours. Each item is protected in our reusable linen dustbag and nestled inside our signature rigid gift box. Express door-to-door delivery typically arrives in 2–4 business days with end-to-end tracked courier service.
+                  </p>
+                </div>
+              </div>
+
+              <div class="pdp-accordion-item">
+                <button class="pdp-accordion-trigger" aria-expanded="false" type="button">
+                  <span>ETHICAL ATELIER CRAFTSMANSHIP</span>
+                  <span class="accordion-arrow">+</span>
+                </button>
+                <div class="pdp-accordion-body" style="display: none;">
+                  <p class="accordion-prose">
+                    NOAHVELLE operates on an ethical slow-fashion model. We collaborate exclusively with certified family-run mills and artisans who uphold fair living wages and safe working conditions. All dyeing utilizes closed-loop water filtration and non-toxic botanical colorants.
+                  </p>
+                </div>
+              </div>
+
+            </div><!-- /.pdp-accordions -->
+
+          </div><!-- /.pdp-details-inner -->
+        </div><!-- /.pdp-details-column -->
+
+      </div><!-- /.pdp-layout -->
+    </div><!-- /.container -->
+  </main>
+
+  <!-- ===== REVIEWS BREAKDOWN SECTION ===== -->
+  <section class="pdp-reviews-section section-padding" id="pdp-reviews-section">
+    <div class="container">
+      <div class="pdp-reviews-header">
+        <div>
+          <span class="section-label">CLIENT VOICES</span>
+          <h2>AUTHENTIC ATELIER REVIEWS</h2>
+        </div>
+        <button class="btn btn-outline" id="btn-write-review" type="button">
+          WRITE A REVIEW
+        </button>
+      </div>
+
+      <div class="pdp-reviews-grid-wrap">
+        
+        <!-- Score summary card -->
+        <div class="pdp-rating-card">
+          <div class="pdp-score-big" id="pdp-score-big">4.9</div>
+          <div class="pdp-score-stars" id="pdp-score-stars">★★★★★</div>
+          <p class="pdp-score-text">Based on <span id="pdp-score-total">88</span> verified client experiences</p>
+          
+          <div class="pdp-breakdown-bars">
+            <div class="pdp-bar-row">
+              <span>5 ★</span>
+              <div class="bar-track"><div class="bar-fill" style="width: 88%;"></div></div>
+              <span>88%</span>
+            </div>
+            <div class="pdp-bar-row">
+              <span>4 ★</span>
+              <div class="bar-track"><div class="bar-fill" style="width: 10%;"></div></div>
+              <span>10%</span>
+            </div>
+            <div class="pdp-bar-row">
+              <span>3 ★</span>
+              <div class="bar-track"><div class="bar-fill" style="width: 2%;"></div></div>
+              <span>2%</span>
+            </div>
+            <div class="pdp-bar-row">
+              <span>2 ★</span>
+              <div class="bar-track"><div class="bar-fill" style="width: 0%;"></div></div>
+              <span>0%</span>
+            </div>
+            <div class="pdp-bar-row">
+              <span>1 ★</span>
+              <div class="bar-track"><div class="bar-fill" style="width: 0%;"></div></div>
+              <span>0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Verified Reviews List -->
+        <div class="pdp-reviews-list" id="pdp-reviews-list">
+          <!-- Injected by JS -->
+        </div>
+
+      </div><!-- /.pdp-reviews-grid-wrap -->
+    </div>
+  </section>
+
+  <!-- ===== COMPLETE THE SILHOUETTE (Related Products) ===== -->
+  <section class="pdp-related-section section-padding">
+    <div class="container">
+      <div class="section-header text-center">
+        <span class="section-label">CURATED COMPANIONS</span>
+        <h2>COMPLETE THE SILHOUETTE</h2>
+        <p class="section-subtitle">Pieces that layer in quiet harmony with this design.</p>
+      </div>
+
+      <div class="product-grid" id="pdp-related-grid">
+        <!-- Injected by products.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SIZE GUIDE MODAL ===== -->
+  <div class="modal-overlay" id="size-guide-modal" role="dialog" aria-modal="true" aria-label="Size Guide">
+    <div class="modal size-guide-modal-box">
+      <button class="modal-close" id="size-guide-close" aria-label="Close size guide">&times;</button>
+      <div class="size-guide-modal-content">
+        <span class="size-guide-tag">FIT ADVISORY</span>
+        <h3 class="size-guide-title">WOMEN'S SIZE CONVERSION</h3>
+        <p class="size-guide-desc">Measurements are tailored in centimeters and inches for standard body posture.</p>
+        
+        <div class="size-table-scroll">
+          <table class="size-guide-table">
+            <thead>
+              <tr>
+                <th>SIZE</th>
+                <th>INTL</th>
+                <th>BUST (CM)</th>
+                <th>WAIST (CM)</th>
+                <th>HIPS (CM)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>XS</strong></td><td>34 / US 2</td><td>82 - 85</td><td>63 - 66</td><td>89 - 92</td></tr>
+              <tr><td><strong>S</strong></td><td>36 / US 4</td><td>86 - 89</td><td>67 - 70</td><td>93 - 96</td></tr>
+              <tr><td><strong>M</strong></td><td>38 / US 6</td><td>90 - 93</td><td>71 - 74</td><td>97 - 100</td></tr>
+              <tr><td><strong>L</strong></td><td>40 / US 8</td><td>94 - 98</td><td>75 - 79</td><td>101 - 105</td></tr>
+              <tr><td><strong>XL</strong></td><td>42 / US 10</td><td>99 - 104</td><td>80 - 85</td><td>106 - 110</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="size-guide-note">
+          <p><strong>Need bespoke tailoring assistance?</strong> Our boutique client concierge is available via <a href="about.html">Client Services</a>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WRITE REVIEW MODAL ===== -->
+  <div class="modal-overlay" id="write-review-modal" role="dialog" aria-modal="true" aria-label="Write a Review">
+    <div class="modal write-review-modal-box">
+      <button class="modal-close" id="write-review-close" aria-label="Close review modal">&times;</button>
+      <div class="write-review-content">
+        <span class="size-guide-tag">CLIENT VOICES</span>
+        <h3 class="size-guide-title">SHARE YOUR ATELIER EXPERIENCE</h3>
+        
+        <form id="write-review-form" class="review-form">
+          <div class="form-group">
+            <label for="review-name">YOUR NAME</label>
+            <input type="text" id="review-name" required placeholder="e.g. Victoria L." />
+          </div>
+
+          <div class="form-group">
+            <label for="review-rating">RATING</label>
+            <select id="review-rating" required>
+              <option value="5">★★★★★ — Exceptional Quality (5/5)</option>
+              <option value="4">★★★★☆ — Very Good (4/5)</option>
+              <option value="3">★★★☆☆ — Average (3/5)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="review-headline">REVIEW TITLE</label>
+            <input type="text" id="review-headline" required placeholder="Summarize your impression" />
+          </div>
+
+          <div class="form-group">
+            <label for="review-body">YOUR REVIEW</label>
+            <textarea id="review-body" rows="4" required placeholder="How did this piece drape, fit, and feel?"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">SUBMIT ATELIER REVIEW</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== QUICK VIEW MODAL (Fallback/Global) ===== -->
+  <div class="modal-overlay" id="quick-view-modal" role="dialog" aria-modal="true" aria-label="Quick view">
+    <div class="modal quick-view-modal">
+      <button class="modal-close" id="quick-view-close" aria-label="Close quick view">&times;</button>
+      <div id="quick-view-content" class="quick-view-content modal__content"></div>
+    </div>
+  </div>
+
+  <!-- ===== SHARED FOOTER (Injected by components.js) ===== -->
+  <div id="footer-placeholder"></div>
+
+  <!-- ===== CORE SCRIPTS ===== -->
+  <script src="../js/main.js"></script>
+  <script src="../js/products.js"></script>
+  <script src="../js/cart.js"></script>
+  <script src="../js/wishlist.js"></script>
+  <script src="../js/search.js"></script>
+  <script src="../js/components.js"></script>
+
+  <!-- ===== PRODUCT DETAILS PAGE LOGIC ===== -->
+  <script>
+    function initProductDetailsPage() {
+      'use strict';
+
+      // 1. Resolve product ID from URL query (?id=...)
+      const urlParams = new URLSearchParams(window.location.search);
+      const idParam = parseInt(urlParams.get('id'), 10);
+      const productId = (!isNaN(idParam) && idParam > 0) ? idParam : 1;
+
+      // 2. Fetch product object from window.PRODUCTS
+      const product = (window.getProductById && window.getProductById(productId)) 
+                   || (window.PRODUCTS && window.PRODUCTS.find(p => p.id === productId))
+                   || (window.PRODUCTS && window.PRODUCTS[0]);
+
+      if (!product) return;
+
+      // 3. Update Page Title & Breadcrumbs
+      document.title = `${product.name} — NOAHVELLE`;
+      const metaTitle = document.getElementById('pdp-meta-title');
+      if (metaTitle) metaTitle.textContent = `${product.name} — NOAHVELLE Atelier`;
+
+      const crumbCat = document.getElementById('crumb-category');
+      const crumbName = document.getElementById('crumb-product-name');
+      if (crumbCat) {
+        crumbCat.textContent = (product.subcategory || product.category).toUpperCase();
+        crumbCat.href = `shop.html?cat=${encodeURIComponent(product.category)}`;
+      }
+      if (crumbName) crumbName.textContent = product.name.toUpperCase();
+
+      // 4. Fill Product Information
+      const catTag = document.getElementById('pdp-category-tag');
+      const titleEl = document.getElementById('pdp-title');
+      const descEl = document.getElementById('pdp-description');
+      const starsEl = document.getElementById('pdp-stars');
+      const ratingNum = document.getElementById('pdp-rating-num');
+      const reviewsCount = document.getElementById('pdp-reviews-count');
+
+      if (catTag) catTag.textContent = product.subcategory || product.category;
+      if (titleEl) titleEl.textContent = product.name;
+      if (descEl) descEl.textContent = product.description;
+      if (starsEl) starsEl.textContent = '★★★★★';
+      if (ratingNum) ratingNum.textContent = product.rating || '5.0';
+      if (reviewsCount) reviewsCount.textContent = `(${product.reviewCount || 88} reviews)`;
+
+      // Score card
+      const scoreBig = document.getElementById('pdp-score-big');
+      const scoreStars = document.getElementById('pdp-score-stars');
+      const scoreTotal = document.getElementById('pdp-score-total');
+      if (scoreBig) scoreBig.textContent = product.rating || '5.0';
+      if (scoreStars) scoreStars.textContent = '★★★★★';
+      if (scoreTotal) scoreTotal.textContent = product.reviewCount || 88;
+
+      // 5. Pricing Display
+      const format = window.formatPrice || (val => `LKR ${Number(val).toFixed(2)}`);
+      const currentPriceEl = document.getElementById('pdp-price-current');
+      const oldPriceEl = document.getElementById('pdp-price-old');
+      const discountPill = document.getElementById('pdp-discount-pill');
+
+      if (currentPriceEl) currentPriceEl.textContent = format(product.price);
+      if (product.isOnSale && product.oldPrice) {
+        if (oldPriceEl) {
+          oldPriceEl.textContent = format(product.oldPrice);
+          oldPriceEl.style.display = 'inline';
+        }
+        if (discountPill) {
+          discountPill.textContent = `-${product.discountPercent}% OFF`;
+          discountPill.style.display = 'inline-block';
+        }
+      } else {
+        if (oldPriceEl) oldPriceEl.style.display = 'none';
+        if (discountPill) discountPill.style.display = 'none';
+      }
+
+      // Badges
+      const badgeSlot = document.getElementById('pdp-badge-slot');
+      if (badgeSlot) {
+        if (product.isOnSale) {
+          badgeSlot.innerHTML = `<span class="badge badge-sale">SALE &bull; -${product.discountPercent}%</span>`;
+        } else if (product.isFeatured) {
+          badgeSlot.innerHTML = `<span class="badge badge-holiday">HOLIDAY EDIT</span>`;
+        } else if (product.isNew) {
+          badgeSlot.innerHTML = `<span class="badge badge-new">NEW ARRIVAL</span>`;
+        }
+      }
+
+      // 6. Multi-Photo Gallery Setup
+      const galleryPhotos = (window.getProductImages && window.getProductImages(product)) 
+                         || [product.image, product.hoverImage].filter(Boolean);
+
+      const activeImg = document.getElementById('pdp-active-img');
+      const thumbsContainer = document.getElementById('pdp-thumbnails-strip');
+
+      if (activeImg && galleryPhotos.length) {
+        activeImg.src = galleryPhotos[0];
+        activeImg.alt = `${product.name} primary atelier view`;
+      }
+
+      if (thumbsContainer) {
+        thumbsContainer.innerHTML = galleryPhotos.map((url, idx) => `
+          <button class="pdp-thumb-btn ${idx === 0 ? 'active' : ''}" data-index="${idx}" aria-label="View photo ${idx + 1}" type="button">
+            <img src="${url}" alt="${product.name} angle ${idx + 1}" loading="lazy" />
+          </button>
+        `).join('');
+
+        thumbsContainer.querySelectorAll('.pdp-thumb-btn').forEach(btn => {
+          btn.addEventListener('click', function () {
+            thumbsContainer.querySelectorAll('.pdp-thumb-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const idx = parseInt(this.getAttribute('data-index'), 10);
+            if (activeImg && galleryPhotos[idx]) {
+              activeImg.style.opacity = '0.4';
+              activeImg.src = galleryPhotos[idx];
+              setTimeout(() => { activeImg.style.opacity = '1'; }, 120);
+            }
+          });
+        });
+      }
+
+      // 7. Interactive Color Swatches
+      const colors = product.colors && product.colors.length ? product.colors : ['Classic Champagne', 'Soft Black', 'Oatmeal'];
+      let selectedColor = colors[0];
+      const colorLabel = document.getElementById('pdp-selected-color-label');
+      const swatchesContainer = document.getElementById('pdp-color-swatches');
+
+      if (colorLabel) colorLabel.textContent = selectedColor;
+      if (swatchesContainer) {
+        swatchesContainer.innerHTML = colors.map((col, idx) => `
+          <button type="button" class="pdp-color-pill ${idx === 0 ? 'selected' : ''}" data-color="${col}">
+            <span class="pdp-color-dot" data-name="${col}"></span>
+            <span>${col}</span>
+          </button>
+        `).join('');
+
+        swatchesContainer.querySelectorAll('.pdp-color-pill').forEach(pill => {
+          pill.addEventListener('click', function () {
+            swatchesContainer.querySelectorAll('.pdp-color-pill').forEach(p => p.classList.remove('selected'));
+            this.classList.add('selected');
+            selectedColor = this.getAttribute('data-color');
+            if (colorLabel) colorLabel.textContent = selectedColor;
+          });
+        });
+      }
+
+      // 8. Interactive Size Selectors
+      const sizes = product.sizes && product.sizes.length ? product.sizes : ['XS', 'S', 'M', 'L'];
+      let selectedSize = sizes[0];
+      const sizePillsContainer = document.getElementById('pdp-size-pills');
+
+      if (sizePillsContainer) {
+        sizePillsContainer.innerHTML = sizes.map((s, idx) => `
+          <button type="button" class="pdp-size-pill ${idx === 0 ? 'selected' : ''}" data-size="${s}">
+            ${s}
+          </button>
+        `).join('');
+
+        sizePillsContainer.querySelectorAll('.pdp-size-pill').forEach(pill => {
+          pill.addEventListener('click', function () {
+            sizePillsContainer.querySelectorAll('.pdp-size-pill').forEach(p => p.classList.remove('selected'));
+            this.classList.add('selected');
+            selectedSize = this.getAttribute('data-size');
+          });
+        });
+      }
+
+      // 9. Quantity Selector
+      let quantity = 1;
+      const qtyVal = document.getElementById('pdp-qty-val');
+      const qtyMinus = document.getElementById('pdp-qty-minus');
+      const qtyPlus = document.getElementById('pdp-qty-plus');
+
+      if (qtyMinus && qtyVal) {
+        qtyMinus.addEventListener('click', () => {
+          if (quantity > 1) {
+            quantity--;
+            qtyVal.textContent = quantity;
+          }
+        });
+      }
+      if (qtyPlus && qtyVal) {
+        qtyPlus.addEventListener('click', () => {
+          quantity++;
+          qtyVal.textContent = quantity;
+        });
+      }
+
+      // 10. Add to Bag
+      const addBagBtn = document.getElementById('pdp-add-to-bag-btn');
+      if (addBagBtn) {
+        addBagBtn.addEventListener('click', () => {
+          if (window.addToCart) {
+            window.addToCart(product.id, selectedSize, selectedColor, quantity);
+          } else {
+            alert(`Added ${quantity} × ${product.name} to bag.`);
+          }
+        });
+      }
+
+      // 11. Wishlist Button Sync & Toggle
+      const wishBtn = document.getElementById('pdp-wishlist-toggle');
+      function syncPdpWishlist() {
+        if (!wishBtn) return;
+        const isWished = window.isWishlisted ? window.isWishlisted(product.id) : false;
+        wishBtn.classList.toggle('active', isWished);
+        const svgPath = wishBtn.querySelector('path');
+        if (svgPath) {
+          svgPath.setAttribute('fill', isWished ? 'currentColor' : 'none');
+        }
+      }
+      syncPdpWishlist();
+
+      if (wishBtn) {
+        wishBtn.addEventListener('click', () => {
+          if (window.toggleWishlist) {
+            window.toggleWishlist(product.id);
+            syncPdpWishlist();
+          }
+        });
+      }
+
+      // 12. Accordions Toggle
+      document.querySelectorAll('.pdp-accordion-trigger').forEach(trigger => {
+        trigger.addEventListener('click', function () {
+          const expanded = this.getAttribute('aria-expanded') === 'true';
+          this.setAttribute('aria-expanded', !expanded);
+          const body = this.nextElementSibling;
+          const arrow = this.querySelector('.accordion-arrow');
+          if (body) {
+            body.style.display = expanded ? 'none' : 'block';
+          }
+          if (arrow) {
+            arrow.textContent = expanded ? '+' : '−';
+          }
+        });
+      });
+
+      // 13. Size Guide Modal Controls
+      const sizeGuideBtn = document.getElementById('pdp-size-guide-btn');
+      const sizeGuideModal = document.getElementById('size-guide-modal');
+      const sizeGuideClose = document.getElementById('size-guide-close');
+
+      if (sizeGuideBtn && sizeGuideModal) {
+        sizeGuideBtn.addEventListener('click', () => {
+          sizeGuideModal.classList.add('open', 'active', 'is-open');
+          document.body.style.overflow = 'hidden';
+        });
+      }
+      if (sizeGuideClose && sizeGuideModal) {
+        sizeGuideClose.addEventListener('click', () => {
+          sizeGuideModal.classList.remove('open', 'active', 'is-open');
+          document.body.style.overflow = '';
+        });
+      }
+      if (sizeGuideModal) {
+        sizeGuideModal.addEventListener('click', (e) => {
+          if (e.target === sizeGuideModal) {
+            sizeGuideModal.classList.remove('open', 'active', 'is-open');
+            document.body.style.overflow = '';
+          }
+        });
+      }
+
+      // 14. Write Review Modal Controls
+      const writeReviewBtn = document.getElementById('btn-write-review');
+      const reviewModal = document.getElementById('write-review-modal');
+      const reviewClose = document.getElementById('write-review-close');
+      const reviewForm = document.getElementById('write-review-form');
+
+      if (writeReviewBtn && reviewModal) {
+        writeReviewBtn.addEventListener('click', () => {
+          reviewModal.classList.add('open', 'active', 'is-open');
+          document.body.style.overflow = 'hidden';
+        });
+      }
+      if (reviewClose && reviewModal) {
+        reviewClose.addEventListener('click', () => {
+          reviewModal.classList.remove('open', 'active', 'is-open');
+          document.body.style.overflow = '';
+        });
+      }
+      if (reviewModal) {
+        reviewModal.addEventListener('click', (e) => {
+          if (e.target === reviewModal) {
+            reviewModal.classList.remove('open', 'active', 'is-open');
+            document.body.style.overflow = '';
+          }
+        });
+      }
+
+      // 15. Reviews Rendering
+      const reviewsList = document.getElementById('pdp-reviews-list');
+      const reviews = (window.getProductReviews && window.getProductReviews(product.id)) || [];
+
+      if (reviewsList) {
+        reviewsList.innerHTML = reviews.map(r => `
+          <div class="pdp-review-card">
+            <div class="review-card-top">
+              <span class="review-stars">${'★'.repeat(Math.floor(r.rating))}</span>
+              <span class="review-date">${r.date}</span>
+            </div>
+            <h4 class="review-title">${r.title}</h4>
+            <p class="review-comment">"${r.comment}"</p>
+            <div class="review-author-meta">
+              <span class="review-author-name">${r.author}</span>
+              ${r.verified ? '<span class="verified-badge">✓ Verified Atelier Client</span>' : ''}
+              <span class="review-fit-tag">Fit: ${r.fit}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (reviewForm) {
+        reviewForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('review-name').value;
+          const headline = document.getElementById('review-headline').value;
+          const body = document.getElementById('review-body').value;
+          const rating = parseInt(document.getElementById('review-rating').value, 10);
+
+          const newCard = document.createElement('div');
+          newCard.className = 'pdp-review-card';
+          newCard.innerHTML = `
+            <div class="review-card-top">
+              <span class="review-stars">${'★'.repeat(rating)}</span>
+              <span class="review-date">Just now</span>
+            </div>
+            <h4 class="review-title">${headline}</h4>
+            <p class="review-comment">"${body}"</p>
+            <div class="review-author-meta">
+              <span class="review-author-name">${name}</span>
+              <span class="verified-badge">✓ Verified Client</span>
+              <span class="review-fit-tag">Fit: True to Size</span>
+            </div>
+          `;
+
+          if (reviewsList) reviewsList.prepend(newCard);
+          if (reviewModal) reviewModal.classList.remove('open', 'active', 'is-open');
+          document.body.style.overflow = '';
+          reviewForm.reset();
+          if (window.showToast) window.showToast('Thank you for submitting your atelier review!', 'success');
+        });
+      }
+
+      // 16. Related Products ("Complete the Silhouette")
+      const relatedGrid = document.getElementById('pdp-related-grid');
+      if (relatedGrid && window.PRODUCTS && window.renderProductCards) {
+        // Choose products in same category or adjacent pieces, excluding current
+        let related = window.PRODUCTS.filter(p => p.id !== product.id && p.category === product.category);
+        if (related.length < 4) {
+          const others = window.PRODUCTS.filter(p => p.id !== product.id && p.category !== product.category);
+          related = related.concat(others);
+        }
+        window.renderProductCards(related.slice(0, 4), relatedGrid);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initProductDetailsPage);
+    } else {
+      initProductDetailsPage();
+    }
+  </script>
+
+</body>
+</html>

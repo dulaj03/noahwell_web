@@ -468,6 +468,12 @@
             <span>✨ Complimentary shipping on orders over LKR 150</span>
             <span>🌿 Consciously crafted from sustainable materials</span>
           </div>
+
+          <div class="qv-view-details-wrap">
+            <a href="${window.getProductUrl ? window.getProductUrl(product.id) : ('pages/product.html?id=' + product.id)}" class="qv-view-details-link">
+              VIEW FULL PRODUCT DETAILS &rarr;
+            </a>
+          </div>
         </div>
       </div>
     `;
