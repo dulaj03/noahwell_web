@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOAHVELLE — Koko Payment Confirmation</title>
+  <link rel="icon" type="image/png" href="../assets/logo.PNG?v=1" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/components.css?v=2.8" />
+  <link rel="stylesheet" href="../css/pages/checkout.css?v=1.0" />
+</head>
+<body class="checkout-page">
+  <header class="checkout-topbar">
+    <div class="checkout-topbar-inner">
+      <a href="../index.html" class="checkout-brand-link">
+        <img src="../assets/logo.PNG" alt="NOAHVELLE Crest" class="checkout-brand-logo" />
+        <span class="checkout-brand-wordmark">NOAHVELLE</span>
+      </a>
+      <a href="shop.html" class="checkout-back-bag">Continue Shopping</a>
+    </div>
+  </header>
+
+  <main style="padding: 36px 20px;">
+    <div class="ck-success-card" id="koko-ret-card">
+      <div class="ck-success-icon" id="koko-ret-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <p style="font-size:0.75rem;letter-spacing:0.18em;text-transform:uppercase;color:#8B5E1A;margin:0 0 8px;">NOAHVELLE ATELIER &bull; KOKO</p>
+      <h1 id="koko-ret-title" style="font-family:var(--font-heading,'Playfair Display',serif);font-size:2rem;font-weight:400;margin:0 0 10px;">Verifying Koko Payment...</h1>
+      <p id="koko-ret-desc" style="color:#6B6B6B;font-size:0.95rem;margin-bottom:24px;">Please wait while we confirm your transaction.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="shop.html" class="btn btn-primary">CONTINUE SHOPPING</a>
+        <a href="account.html#orders" class="btn btn-outline">VIEW MY ORDERS</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/api.js?v=2.4"></script>
+  <script src="../js/cart.js?v=2.9"></script>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      const qOrderId = params.get('orderId') || params.get('extOrderId') || '';
+      const qStatus  = (params.get('status') || '').toUpperCase();
+      let cached = null;
+      try { cached = JSON.parse(sessionStorage.getItem('noahvelle_koko_pending') || 'null'); } catch (e) {}
+
+      const orderNumber = (cached && cached.orderNumber) || qOrderId;
+      const titleEl = document.getElementById('koko-ret-title');
+      const descEl  = document.getElementById('koko-ret-desc');
+      const iconEl  = document.getElementById('koko-ret-icon');
+
+      if (qStatus === 'FAILED' || qStatus === 'CANCELED' || qStatus === 'CANCELLED') {
+        if (titleEl) titleEl.textContent = 'Payment Not Completed';
+        if (descEl) descEl.textContent = `Your Koko payment returned status: ${qStatus}. You can return to checkout to try again.`;
+        if (iconEl) { iconEl.style.color = '#c0392b'; iconEl.style.background = 'rgba(192,57,43,0.1)'; }
+        return;
+      }
+
+      if (orderNumber) {
+        try {
+          const apiBase = (window.NoahvelleAPI && window.NoahvelleAPI.BASE_URL) || '../backend/api/';
+          const r = await fetch(`${apiBase}payment_gateway.php?action=verify_koko&order=${encodeURIComponent(orderNumber)}`, { credentials: 'same-origin' });
+          const j = await r.json();
+          if (j && j.payment_status === 'failed') {
+            if (titleEl) titleEl.textContent = 'Payment Failed';
+            if (descEl) descEl.textContent = `Order ${orderNumber} could not be verified as paid.`;
+            if (iconEl) { iconEl.style.color = '#c0392b'; iconEl.style.background = 'rgba(192,57,43,0.1)'; }
+            return;
+          }
+        } catch (e) {}
+      }
+
+      if (window.clearCart) window.clearCart();
+      sessionStorage.removeItem('noahvelle_koko_pending');
+      if (titleEl) titleEl.textContent = 'Thank You For Your Order';
+      if (descEl) descEl.innerHTML = `Your order <strong>${orderNumber || ''}</strong> via <strong>Koko: Buy Now Pay Later</strong> has been received.`;
+    })();
+  </script>
+</body>
+</html>

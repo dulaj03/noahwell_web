@@ -188,24 +188,39 @@ try {
         // ── B. KOKO: Buy Now Pay Later ──
         if ($method === 'koko') {
             $kk          = $config['koko'];
-            $amount      = number_format((float) $order['total_amount'], 2, '.', '');
-            $currency    = 'LKR';
+            $totalFloat  = (float) $order['total_amount'];
+            if ($totalFloat <= 0) {
+                rollback_failed_order($webDb, $posDb, $order, $items);
+                send_json_response(['status' => 'error', 'message' => 'Order amount must be greater than zero.'], 400);
+            }
+            $amount      = number_format($totalFloat, 2, '.', '');
+            $currency    = $kk['currency'] ?: 'LKR';
             $pluginName  = $kk['plugin_name'];
             $pluginVer   = $kk['plugin_version'];
-            $returnUrl   = $baseUrl . '/pages/checkout.html?gateway=koko&status=return&order=' . urlencode($order['order_number']);
-            $cancelUrl   = $baseUrl . '/pages/checkout.html?gateway=koko&status=cancel&order=' . urlencode($order['order_number']);
-            $responseUrl = $baseUrl . '/backend/api/payment_gateway.php?action=koko_callback';
-            $orderId     = $order['order_number'];
-            $reference   = $order['order_number'];
+
+            // Clean URLs with NO ? or & query parameters
+            $returnUrl   = $baseUrl . '/pages/koko-return.html';
+            $cancelUrl   = $baseUrl . '/pages/koko-cancel.html';
+            $responseUrl = $baseUrl . '/backend/api/koko_callback.php';
+
+            // 6-digit numeric orderId & merchantId-prefixed reference
+            $kokoOrderId = (string) random_int(100000, 999999);
+            $rand6       = (string) random_int(100000, 999999);
+            $reference   = $kk['merchant_id'] . $rand6 . '-' . $kokoOrderId;
+
+            // Persist kokoOrderId in gateway_reference so callback/verify maps back to this order
+            $webDb->prepare("UPDATE orders SET gateway_reference = ? WHERE id = ?")->execute([$kokoOrderId, (int) $order['id']]);
 
             $nameParts   = preg_split('/\s+/', trim($order['customer_name']), 2);
             $firstName   = $nameParts[0] ?? 'Customer';
             $lastName    = $nameParts[1] ?? $firstName;
             $email       = $order['customer_email'];
             $description = 'NOAHVELLE Order ' . $order['order_number'];
+            $mobileNo    = preg_replace('/\D+/', '', (string) $order['customer_phone']);
 
+            // Exact 15-field concatenation order (no separators)
             $dataString = $kk['merchant_id'] . $amount . $currency . $pluginName . $pluginVer .
-                          $returnUrl . $cancelUrl . $orderId . $reference .
+                          $returnUrl . $cancelUrl . $kokoOrderId . $reference .
                           $firstName . $lastName . $email . $description .
                           $kk['api_key'] . $responseUrl;
 
@@ -217,25 +232,35 @@ try {
             }
             $signature = base64_encode($rawSig);
 
+            // Compute 3-part interest-free instalment split (exact cents, remainder on 1st)
+            $totalCents = (int) round($totalFloat * 100);
+            $baseCents  = intdiv($totalCents, 3);
+            $remCents   = $totalCents - ($baseCents * 3);
+            $instalments = [
+                number_format(($baseCents + $remCents) / 100, 2, '.', ''),
+                number_format($baseCents / 100, 2, '.', ''),
+                number_format($baseCents / 100, 2, '.', ''),
+            ];
+
             $kokoFields = [
                 '_mId'           => $kk['merchant_id'],
                 'api_key'        => $kk['api_key'],
                 '_returnUrl'     => $returnUrl,
                 '_responseUrl'   => $responseUrl,
+                '_cancelUrl'     => $cancelUrl,
                 '_currency'      => $currency,
                 '_amount'        => $amount,
                 '_reference'     => $reference,
                 '_pluginName'    => $pluginName,
                 '_pluginVersion' => $pluginVer,
-                '_cancelUrl'     => $cancelUrl,
-                '_orderId'       => $orderId,
+                '_orderId'       => $kokoOrderId,
                 '_firstName'     => $firstName,
                 '_lastName'      => $lastName,
                 '_email'         => $email,
                 '_description'   => $description,
+                '_mobileNo'      => $mobileNo,
                 'dataString'     => $dataString,
                 'signature'      => $signature,
-                '_mobileNo'      => preg_replace('/\s+/', '', (string) $order['customer_phone']),
             ];
 
             // Pre-flight check to prevent sending customer to a raw 500 JSON page or saving a ghost order
@@ -247,8 +272,8 @@ try {
                 CURLOPT_FOLLOWLOCATION => false,
                 CURLOPT_TIMEOUT        => 20,
             ]);
-            $kResp = curl_exec($ch);
-            $kCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $kResp  = curl_exec($ch);
+            $kCode  = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $kRedir = curl_getinfo($ch, CURLINFO_REDIRECT_URL);
             curl_close($ch);
 
@@ -257,7 +282,14 @@ try {
                     'status'       => 'success',
                     'mode'         => 'redirect',
                     'redirect_url' => $kRedir,
+                    'actionUrl'    => $kk['endpoint'],
                     'order_number' => $order['order_number'],
+                    'orderId'      => $kokoOrderId,
+                    'reference'    => $reference,
+                    'amount'       => $amount,
+                    'currency'     => $currency,
+                    'instalments'  => $instalments,
+                    'formFields'   => $kokoFields,
                 ]);
             }
 
@@ -265,8 +297,15 @@ try {
                 send_json_response([
                     'status'       => 'success',
                     'mode'         => 'form_post',
+                    'actionUrl'    => $kk['endpoint'],
                     'action_url'   => $kk['endpoint'],
                     'order_number' => $order['order_number'],
+                    'orderId'      => $kokoOrderId,
+                    'reference'    => $reference,
+                    'amount'       => $amount,
+                    'currency'     => $currency,
+                    'instalments'  => $instalments,
+                    'formFields'   => $kokoFields,
                     'fields'       => $kokoFields,
                 ]);
             }

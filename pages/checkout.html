@@ -156,7 +156,7 @@
               </div>
               <div class="ck-accordion-body">
                 <svg class="ck-redirect-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 15h4M15 9l3 3-3 3"/><path d="M9 12h9"/></svg>
-                After clicking "Pay now", you'll be redirected to <strong>Koko</strong> to split your purchase into 3 interest-free installments.
+                Pay in 3 interest-free instalments <span id="ck-koko-split-text" style="font-weight:600;color:#1A1A1A;"></span> with <strong>Koko</strong>. After clicking "Pay now", you'll be redirected to Koko's hosted checkout window.
               </div>
             </div>
 
@@ -422,6 +422,11 @@
         if (shipEl) shipEl.textContent = shipText;
         if (shipMethodEl) shipMethodEl.textContent = shipText;
         if (totalEl) totalEl.textContent = fmt(total).replace('LKR ', '');
+
+        const kokoSplitEl = document.getElementById('ck-koko-split-text');
+        if (kokoSplitEl) {
+          kokoSplitEl.textContent = total > 0 ? `of ${fmt(total / 3)}` : '';
+        }
       }
 
       function prefillUser() {
@@ -446,6 +451,10 @@
 
       async function handleGatewayReturn() {
         const params = new URLSearchParams(window.location.search);
+        if (params.get('koko_cancelled') === '1') {
+          if (window.showToast) window.showToast('Koko payment was cancelled. You can choose a payment method and try again.', 'info');
+          return;
+        }
         const gw = params.get('gateway');
         const status = params.get('status');
         const orderNum = params.get('order');
@@ -637,13 +646,23 @@
                   window.location.href = gw.redirect_url;
                   return;
                 }
-                if (gw.mode === 'form_post' && gw.action_url && gw.fields) {
-                  // Koko Signed POST Form Auto-Submit
+                if (gw.mode === 'form_post' && (gw.actionUrl || gw.action_url) && (gw.formFields || gw.fields)) {
+                  // Koko Signed POST Form Auto-Submit -> hosted checkout window
+                  try {
+                    sessionStorage.setItem('noahvelle_koko_pending', JSON.stringify({
+                      orderNumber,
+                      orderId: gw.orderId,
+                      reference: gw.reference,
+                      amount: gw.amount,
+                      currency: gw.currency,
+                      instalments: gw.instalments
+                    }));
+                  } catch (e) {}
                   if (window.clearCart) window.clearCart();
                   const form = document.createElement('form');
                   form.method = 'POST';
-                  form.action = gw.action_url;
-                  Object.entries(gw.fields).forEach(([k, v]) => {
+                  form.action = gw.actionUrl || gw.action_url;
+                  Object.entries(gw.formFields || gw.fields).forEach(([k, v]) => {
                     const inp = document.createElement('input');
                     inp.type = 'hidden';
                     inp.name = k;
