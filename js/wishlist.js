@@ -6,22 +6,63 @@
 (function () {
   'use strict';
 
-  const WISHLIST_KEY = 'noahvelle_wishlist';
+  const WISHLIST_KEY_PREFIX = 'noahvelle_wishlist_';
+
+  function getWishlistScope() {
+    try {
+      if (localStorage.getItem('noahvelle_session') === 'true') {
+        const raw = localStorage.getItem('noahvelle_user');
+        if (raw) {
+          const u = JSON.parse(raw);
+          if (u && u.id && u.role !== 'admin' && !u.isAdmin) {
+            return `user_${u.id}`;
+          }
+        }
+      }
+    } catch (e) {}
+    return 'guest';
+  }
+
+  function getWishlistKey() {
+    return `${WISHLIST_KEY_PREFIX}${getWishlistScope()}`;
+  }
 
   function loadWishlist() {
     try {
-      return JSON.parse(localStorage.getItem(WISHLIST_KEY)) || [];
+      return JSON.parse(localStorage.getItem(getWishlistKey())) || [];
     } catch (e) {
       return [];
     }
   }
 
   function saveWishlist(list) {
-    localStorage.setItem(WISHLIST_KEY, JSON.stringify(list));
+    localStorage.setItem(getWishlistKey(), JSON.stringify(list));
     updateWishlistBadge();
     syncWishlistButtons();
     renderAllWishlists();
   }
+
+  window.mergeGuestWishlistToUser = function (userId) {
+    if (!userId) return;
+    try {
+      const guestRaw = localStorage.getItem(`${WISHLIST_KEY_PREFIX}guest`);
+      if (!guestRaw) return;
+      const guestList = JSON.parse(guestRaw);
+      if (!Array.isArray(guestList) || guestList.length === 0) return;
+
+      const userKey = `${WISHLIST_KEY_PREFIX}user_${userId}`;
+      const userList = JSON.parse(localStorage.getItem(userKey) || '[]').map(Number);
+      guestList.forEach(id => {
+        const num = Number(id);
+        if (num > 0 && !userList.includes(num)) userList.push(num);
+      });
+      localStorage.setItem(userKey, JSON.stringify(userList));
+      localStorage.removeItem(`${WISHLIST_KEY_PREFIX}guest`);
+      updateWishlistBadge();
+      syncWishlistButtons();
+      renderAllWishlists();
+    } catch (e) {}
+  };
 
   window.getWishlist = function () {
     return loadWishlist();
@@ -140,8 +181,13 @@
       grid.style.display = 'grid';
 
       if (window.PRODUCTS && window.renderProductCards) {
-        const items = window.PRODUCTS.filter(p => list.includes(p.id));
-        window.renderProductCards(items, grid);
+        const idSet = new Set(list.map(Number));
+        const items = window.PRODUCTS.filter(p => idSet.has(Number(p.id)));
+        if (items.length === 0 && !window.liveProductsLoaded) {
+          grid.innerHTML = '<div class="empty-products"><p>Loading your saved pieces...</p></div>';
+        } else {
+          window.renderProductCards(items, grid);
+        }
       }
     }
   }
@@ -162,8 +208,13 @@
     if (emptyMsg) emptyMsg.style.display = 'none';
 
     if (window.PRODUCTS && window.renderProductCards) {
-      const items = window.PRODUCTS.filter(p => list.includes(p.id));
-      window.renderProductCards(items, grid);
+      const idSet = new Set(list.map(Number));
+      const items = window.PRODUCTS.filter(p => idSet.has(Number(p.id)));
+      if (items.length === 0 && !window.liveProductsLoaded) {
+        grid.innerHTML = '<div class="empty-products"><p>Loading your saved pieces...</p></div>';
+      } else {
+        window.renderProductCards(items, grid);
+      }
     }
   }
 
@@ -184,11 +235,21 @@
     }
   }
 
+  window.renderAllWishlists = renderAllWishlists;
+
   document.addEventListener('DOMContentLoaded', () => {
     updateWishlistBadge();
     syncWishlistButtons();
     renderAllWishlists();
     initWishlistToolbar();
   });
+
+  // Re-render wishlist once live POS/DB catalog finishes loading
+  const onProductsLoaded = () => {
+    renderAllWishlists();
+    syncWishlistButtons();
+  };
+  window.addEventListener('noahvelle:products-loaded', onProductsLoaded);
+  document.addEventListener('noahvelle:products-loaded', onProductsLoaded);
 
 })();

@@ -6,448 +6,8 @@
 (function () {
   'use strict';
 
-  // 20 Curated Fashion Products with verified high-res Unsplash imagery
+  // Products array — populated dynamically from live POS database
   const PRODUCTS = [
-    {
-      id: 1,
-      name: "Luna Silk Slip Dress",
-      category: "dresses",
-      subcategory: "Evening Collection",
-      price: 245.00,
-      oldPrice: 320.00,
-      isOnSale: true,
-      discountPercent: 23,
-      isNew: false,
-      isFeatured: true,
-      isBestSeller: true,
-      rating: 4.9,
-      reviewCount: 88,
-      sizes: ["XS", "S", "M", "L"],
-      colors: ["Champagne", "Black", "Ivory"],
-      description: "A bias-cut maxi slip dress woven from pure 19mm mulberry silk. Drapes effortlessly along the body with delicate rouleau straps and a soft cowl neckline.",
-      image: "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1502716119720-b23a93e5fe1b?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["dresses", "featured", "sale", "evening"]
-    },
-    {
-      id: 2,
-      name: "Aurelia Cashmere Trench Coat",
-      category: "jackets",
-      subcategory: "Outerwear",
-      price: 490.00,
-      oldPrice: null,
-      isOnSale: false,
-      discountPercent: 0,
-      isNew: true,
-      isFeatured: true,
-      isBestSeller: false,
-      rating: 5.0,
-      reviewCount: 34,
-      sizes: ["S", "M", "L", "XL"],
-      colors: ["Camel", "Soft Charcoal"],
-      description: "Crafted from double-faced cashmere and virgin wool blend. Features a relaxed storm flap, horn buttons, and a tie belt that defines the waist.",
-      image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["jackets", "featured", "new-arrivals"]
-    },
-    {
-      id: 3,
-      name: "Céleste Pleated Linen Blouse",
-      category: "tops",
-      subcategory: "Ready-to-Wear",
-      price: 135.00,
-      oldPrice: 175.00,
-      isOnSale: true,
-      discountPercent: 23,
-      isNew: false,
-      isFeatured: true,
-      isBestSeller: true,
-      rating: 4.8,
-      reviewCount: 62,
-      sizes: ["XS", "S", "M", "L"],
-      colors: ["Warm White", "Beige", "Sky"],
-      description: "Airy Belgian linen blouse detailed with micro-pin tuck pleating through the yoke and balloon sleeves finished with mother-of-pearl buttons.",
-      image: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["tops", "featured", "sale"]
-    },
-    {
-      id: 4,
-      name: "Seraphine Wide-Leg Silk Trousers",
-      category: "bottoms",
-      subcategory: "Tailored Separates",
-      price: 185.00,
-      oldPrice: null,
-      isOnSale: false,
-      discountPercent: 0,
-      isNew: true,
-      isFeatured: true,
-      isBestSeller: false,
-      rating: 4.7,
-      reviewCount: 41,
-      sizes: ["XS", "S", "M", "L", "XL"],
-      colors: ["Sand", "Soft Black"],
-      description: "High-waisted fluid trousers featuring tailored front pleats, slant pockets, and an elongated wide-leg silhouette that flows with every stride.",
-      image: "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["bottoms", "featured", "new-arrivals"]
-    },
-    {
-      id: 5,
-      name: "Vienne Minimalist Leather Mule",
-      category: "shoes",
-      subcategory: "Footwear",
-      price: 210.00,
-      oldPrice: 280.00,
-      isOnSale: true,
-      discountPercent: 25,
-      isNew: false,
-      isFeatured: true,
-      isBestSeller: true,
-      rating: 4.9,
-      reviewCount: 119,
-      sizes: ["36", "37", "38", "39", "40"],
-      colors: ["Ivory", "Black", "Tan"],
-      description: "Sculpted Italian nappa leather mule with an architectural 50mm kitten heel and cushioned footbed designed for all-day elegance.",
-      image: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["shoes", "featured", "sale"]
-    },
-    {
-      id: 6,
-      name: "Margaux Leather Shoulder Bag",
-      category: "accessories",
-      subcategory: "Leather Goods",
-      price: 340.00,
-      oldPrice: null,
-      isOnSale: false,
-      discountPercent: 0,
-      isNew: true,
-      isFeatured: true,
-      isBestSeller: true,
-      rating: 5.0,
-      reviewCount: 77,
-      sizes: ["One Size"],
-      colors: ["Espresso", "Cognac", "Alabaster"],
-      description: "Full-grain calfskin leather shoulder bag with brushed gold hardware. Clean geometric curves with suede-lined interior compartments.",
-      image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1492707892479-7bc8d5a4ee93?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["accessories", "featured", "new-arrivals"]
-    },
-    {
-      id: 7,
-      name: "Élodie Ribbed Knit Midi Dress",
-      category: "dresses",
-      subcategory: "Knitwear",
-      price: 195.00,
-      oldPrice: null,
-      isOnSale: false,
-      discountPercent: 0,
-      isNew: true,
-      isFeatured: true,
-      isBestSeller: false,
-      rating: 4.8,
-      reviewCount: 52,
-      sizes: ["XS", "S", "M", "L"],
-      colors: ["Oatmeal", "Charcoal"],
-      description: "Fine-gauge merino wool rib-knit dress with a gentle scoop neckline and side slit. A minimalist canvas for layering through every season.",
-      image: "https://images.unsplash.com/photo-1502716119720-b23a93e5fe1b?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["dresses", "featured", "new-arrivals"]
-    },
-    {
-      id: 8,
-      name: "Solene Tailored Linen Blazer",
-      category: "jackets",
-      subcategory: "Tailoring",
-      price: 275.00,
-      oldPrice: 350.00,
-      isOnSale: true,
-      discountPercent: 21,
-      isNew: false,
-      isFeatured: true,
-      isBestSeller: false,
-      rating: 4.6,
-      reviewCount: 29,
-      sizes: ["S", "M", "L"],
-      colors: ["Ecru", "Taupe"],
-      description: "Single-breasted relaxed blazer in washed structured linen. Unlined for breathable, effortless drape with padded shoulders and welt pockets.",
-      image: "https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1551803091-e20673f15770?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["jackets", "featured", "sale"]
-    },
-    {
-      id: 9,
-      name: "Camille Poplin Wrap Shirt",
-      category: "tops",
-      subcategory: "Shirts",
-      price: 120.00,
-      oldPrice: null,
-      isOnSale: false,
-      discountPercent: 0,
-      isNew: true,
-      isFeatured: false,
-      isBestSeller: true,
-      rating: 4.8,
-      reviewCount: 64,
-      sizes: ["XS", "S", "M", "L", "XL"],
-      colors: ["Crisp White", "French Blue"],
-      description: "Crisp organic cotton poplin tailored with an asymmetrical crossover wrap waist and extended French cuffs.",
-      image: "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["tops", "new-arrivals"]
-    },
-    {
-      id: 10,
-      name: "Isla Tiered Cotton Maxi Skirt",
-      category: "bottoms",
-      subcategory: "Skirts",
-      price: 145.00,
-      oldPrice: 190.00,
-      isOnSale: true,
-      discountPercent: 24,
-      isNew: false,
-      isFeatured: false,
-      isBestSeller: false,
-      rating: 4.7,
-      reviewCount: 38,
-      sizes: ["XS", "S", "M", "L"],
-      colors: ["Off-White", "Sage"],
-      description: "Voluminous tiered skirt crafted from breathable textured cotton gauze with a comfortable gathered elasticated waistline.",
-      image: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["bottoms", "sale"]
-    },
-    {
-      id: 11,
-      name: "Noor Tiered Ruffle Chiffon Gown",
-      category: "dresses",
-      subcategory: "Evening Collection",
-      price: 360.00,
-      oldPrice: 480.00,
-      isOnSale: true,
-      discountPercent: 25,
-      isNew: false,
-      isFeatured: false,
-      isBestSeller: false,
-      rating: 5.0,
-      reviewCount: 45,
-      sizes: ["S", "M", "L"],
-      colors: ["Blush", "Champagne"],
-      description: "Float through gala evenings in ethereal layered silk chiffon. Features cascading ruffles and an open back tie fastening.",
-      image: "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["dresses", "sale", "evening"]
-    },
-    {
-      id: 12,
-      name: "Clara Cropped Mohair Cardigan",
-      category: "tops",
-      subcategory: "Knitwear",
-      price: 165.00,
-      oldPrice: null,
-      isOnSale: false,
-      discountPercent: 0,
-      isNew: true,
-      isFeatured: false,
-      isBestSeller: false,
-      rating: 4.6,
-      reviewCount: 22,
-      sizes: ["XS", "S", "M", "L"],
-      colors: ["Cream", "Dusty Rose"],
-      description: "Spun from ultra-soft brushed kid mohair and silk blend. Finished with tortoiseshell buttons and rib-trimmed hems.",
-      image: "https://images.unsplash.com/photo-1581044777550-4cfa60707c03?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["tops", "new-arrivals"]
-    },
-    {
-      id: 13,
-      name: "Paloma Strappy Leather Sandal",
-      category: "shoes",
-      subcategory: "Footwear",
-      price: 180.00,
-      oldPrice: 240.00,
-      isOnSale: true,
-      discountPercent: 25,
-      isNew: false,
-      isFeatured: false,
-      isBestSeller: false,
-      rating: 4.5,
-      reviewCount: 31,
-      sizes: ["36", "37", "38", "39", "40", "41"],
-      colors: ["Gold", "Black"],
-      description: "Fine leather cord ankle ties and square open toe. Handcrafted in Tuscany with smooth leather soles and a slim 40mm block heel.",
-      image: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["shoes", "sale"]
-    },
-    {
-      id: 14,
-      name: "Athena Hammered Gold Earrings",
-      category: "accessories",
-      subcategory: "Fine Jewelry",
-      price: 95.00,
-      oldPrice: null,
-      isOnSale: false,
-      discountPercent: 0,
-      isNew: true,
-      isFeatured: false,
-      isBestSeller: true,
-      rating: 4.9,
-      reviewCount: 142,
-      sizes: ["One Size"],
-      colors: ["18k Gold Vermeil"],
-      description: "Sculptural drop earrings with an organic hand-hammered finish that catches the light with subtle brilliance. Hypoallergenic.",
-      image: "https://images.unsplash.com/photo-1492707892479-7bc8d5a4ee93?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["accessories", "new-arrivals"]
-    },
-    {
-      id: 15,
-      name: "Giselle Sculpted Wool Coat",
-      category: "jackets",
-      subcategory: "Outerwear",
-      price: 420.00,
-      oldPrice: 560.00,
-      isOnSale: true,
-      discountPercent: 25,
-      isNew: false,
-      isFeatured: false,
-      isBestSeller: false,
-      rating: 4.9,
-      reviewCount: 40,
-      sizes: ["S", "M", "L"],
-      colors: ["Ivory", "Midnight"],
-      description: "Architectural structured cocoon coat made from 100% boiled wool. Features a high stand collar and hidden snap placket.",
-      image: "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["jackets", "sale"]
-    },
-    {
-      id: 16,
-      name: "Helena Pleated Satin Midi Skirt",
-      category: "bottoms",
-      subcategory: "Skirts",
-      price: 155.00,
-      oldPrice: null,
-      isOnSale: false,
-      discountPercent: 0,
-      isNew: true,
-      isFeatured: false,
-      isBestSeller: false,
-      rating: 4.8,
-      reviewCount: 26,
-      sizes: ["XS", "S", "M", "L"],
-      colors: ["Champagne", "Black"],
-      description: "Accordion-pleated Japanese satin with a soft lustrous sheen. Moves gracefully with every step, paired effortlessly with knitwear or tailoring.",
-      image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["bottoms", "new-arrivals"]
-    },
-    {
-      id: 17,
-      name: "Vivienne Silk Velvet Evening Blazer",
-      category: "jackets",
-      subcategory: "Evening Collection",
-      price: 310.00,
-      oldPrice: null,
-      isOnSale: false,
-      discountPercent: 0,
-      isNew: false,
-      isFeatured: false,
-      isBestSeller: true,
-      rating: 4.9,
-      reviewCount: 58,
-      sizes: ["S", "M", "L"],
-      colors: ["Noir", "Deep Emerald"],
-      description: "Plush silk-rayon velvet tuxedo jacket with contrast silk satin peak lapels and covered buttons. The epitome of modern black-tie dressing.",
-      image: "https://images.unsplash.com/photo-1551803091-e20673f15770?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["jackets", "evening"]
-    },
-    {
-      id: 18,
-      name: "Sienna Woven Raffia Tote",
-      category: "accessories",
-      subcategory: "Bags",
-      price: 160.00,
-      oldPrice: 220.00,
-      isOnSale: true,
-      discountPercent: 27,
-      isNew: false,
-      isFeatured: false,
-      isBestSeller: false,
-      rating: 4.7,
-      reviewCount: 39,
-      sizes: ["One Size"],
-      colors: ["Natural / Black Leather"],
-      description: "Hand-braided Madagascan raffia basket bag with smooth saddle leather handles and a removable linen pouch insert.",
-      image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["accessories", "sale"]
-    },
-    {
-      id: 19,
-      name: "Sora Silk Organza Shirtdress",
-      category: "dresses",
-      subcategory: "Dresses",
-      price: 280.00,
-      oldPrice: null,
-      isOnSale: false,
-      discountPercent: 0,
-      isNew: true,
-      isFeatured: false,
-      isBestSeller: false,
-      rating: 4.8,
-      reviewCount: 19,
-      sizes: ["XS", "S", "M", "L"],
-      colors: ["Alabaster"],
-      description: "Sheer silk organza shirtdress layered over a matching silk slip. Features a sharp collar, mother-of-pearl buttons, and a sash tie belt.",
-      image: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["dresses", "new-arrivals"]
-    },
-    {
-      id: 20,
-      name: "Genevieve Italian Suede Loafers",
-      category: "shoes",
-      subcategory: "Footwear",
-      price: 225.00,
-      oldPrice: null,
-      isOnSale: false,
-      discountPercent: 0,
-      isNew: false,
-      isFeatured: false,
-      isBestSeller: true,
-      rating: 4.8,
-      reviewCount: 84,
-      sizes: ["36", "37", "38", "39", "40", "41"],
-      colors: ["Taupe Suede", "Black Suede"],
-      description: "Butter-soft velvety calf suede loafers unlined for glove-like comfort. Classic penny saddle strap and stitched leather sole.",
-      image: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=800&q=80",
-      hoverImage: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=800&q=80",
-      inStock: true,
-      tags: ["shoes"]
-    }
   ];
 
   // Helper getters
@@ -503,51 +63,25 @@
     return (isInsidePages ? 'product.html' : 'pages/product.html') + `?id=${productId}`;
   };
 
-  // Curated 4-photo multi-angle editorial gallery per piece
+  // Product gallery images — only uses DB images, no stock/Unsplash fallbacks
   window.getProductImages = function (product) {
     if (!product) return [];
-    if (product.images && Array.isArray(product.images) && product.images.length >= 4) {
+    // Use explicit images array if already populated from API
+    if (product.images && Array.isArray(product.images) && product.images.length >= 1) {
       return product.images;
     }
 
-    const categoryGalleries = {
-      dresses: [
-        'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=80'
-      ],
-      jackets: [
-        'https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=80'
-      ],
-      tops: [
-        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=900&q=80'
-      ],
-      bottoms: [
-        'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1551803091-e20673f15770?auto=format&fit=crop&w=900&q=80'
-      ],
-      shoes: [
-        'https://images.unsplash.com/photo-1560343090-f0409e92791a?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1512374382149-233c42b661ac?auto=format&fit=crop&w=900&q=80'
-      ],
-      accessories: [
-        'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80'
-      ]
-    };
+    // Build gallery from the product's own DB images only
+    const imgs = [];
+    if (product.image)      imgs.push(product.image);
+    if (product.hoverImage && product.hoverImage !== product.image) imgs.push(product.hoverImage);
 
-    const extras = categoryGalleries[product.category] || [
-      'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=900&q=80'
-    ];
+    // If no images at all, return a single SVG placeholder URL (served by image.php)
+    if (imgs.length === 0) {
+      imgs.push('../backend/api/image.php?fallback=1');
+    }
 
-    return [
-      product.image,
-      product.hoverImage,
-      extras[0],
-      extras[1]
-    ].filter(Boolean);
+    return imgs;
   };
 
   // Curated verified atelier reviews for PDP
@@ -589,9 +123,9 @@
     const isWish = window.isWishlisted ? window.isWishlisted(product.id) : false;
     const productUrl = window.getProductUrl ? window.getProductUrl(product.id) : `pages/product.html?id=${product.id}`;
     const badgeHtml = product.isOnSale
-      ? `<span class="badge badge-sale">-${product.discountPercent}%</span>`
-      : product.isFeatured
-      ? `<span class="badge badge-holiday">HOLIDAY EDIT</span>`
+      ? `<span class="badge badge-sale">${product.offerBadge ? product.offerBadge + ' &bull; ' : ''}-${product.discountPercent}%</span>`
+      : product.offerBadge
+      ? `<span class="badge badge-seasonal">${product.offerBadge}</span>`
       : product.isNew
       ? `<span class="badge badge-new">NEW</span>`
       : '';
@@ -617,8 +151,8 @@
             </svg>
           </button>
           <a href="${productUrl}" class="product-img-wrap product-card-image-wrap" aria-label="View ${product.name} details">
-            <img class="product-img-main product-card-img" src="${product.image}" alt="${product.name}" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80';" />
-            <img class="product-img-hover product-card-img-hover" src="${product.hoverImage}" alt="${product.name} alternate view" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=800&q=80';" />
+            <img class="product-img-main product-card-img" src="${product.image}" alt="${product.name}" loading="lazy" onerror="this.onerror=null; this.src='../backend/api/image.php?fallback=1';" />
+            <img class="product-img-hover product-card-img-hover" src="${product.hoverImage}" alt="${product.name} alternate view" loading="lazy" onerror="this.onerror=null; this.src='../backend/api/image.php?fallback=1';" />
           </a>
           <div class="product-card-actions">
             <button class="quick-view-btn" type="button" onclick="event.stopPropagation(); event.preventDefault(); window.openQuickView && window.openQuickView(${product.id})">
@@ -690,35 +224,43 @@
           if (rawCat.includes('pant')) tags.push('pants', 'pant', 'bottoms');
           if (rawCat.includes('bag')) tags.push('bags', 'bag', 'accessories');
 
+          const basePrefix = apiBase.replace(/backend\/api\/$/, '');
           let photo = p.image || `${apiBase}image.php?id=${p.id}`;
           if (photo.startsWith('backend/api/')) {
-            photo = `${apiBase.replace(/backend\/api\/$/, '')}${photo}`;
+            photo = `${basePrefix}${photo}`;
           }
           let hoverPhoto = p.hover_image || photo;
           if (hoverPhoto.startsWith('backend/api/')) {
-            hoverPhoto = `${apiBase.replace(/backend\/api\/$/, '')}${hoverPhoto}`;
+            hoverPhoto = `${basePrefix}${hoverPhoto}`;
           }
+          const galleryImages = Array.isArray(p.images) && p.images.length > 0
+            ? p.images.map(img => (img.startsWith('backend/api/') ? `${basePrefix}${img}` : img))
+            : [photo];
 
           return {
             id: p.id,
             name: p.name,
+            categoryId: Number(p.category_id) || 0,
             category: catSlug,
             subcategory: p.category || 'Atelier Collection',
             brand: p.brand || 'NOAHVELLE',
             price: Number(p.price) || 0,
             oldPrice: p.old_price ? Number(p.old_price) : null,
             isOnSale: Boolean(p.old_price && p.old_price > p.price),
-            discountPercent: p.old_price ? Math.round((1 - p.price / p.old_price) * 100) : 0,
-            isNew: false,
-            isFeatured: true,
+            discountPercent: p.discount_percent ? Number(p.discount_percent) : (p.old_price ? Math.round((1 - p.price / p.old_price) * 100) : 0),
+            offerBadge: p.offer_badge || null,
+            isSeasonalOffer: Boolean(p.is_seasonal_offer),
+            isNew: Boolean(p.is_new),
+            isFeatured: Boolean(p.is_featured),
             isBestSeller: false,
             rating: Number(p.rating) || 5.0,
             reviewCount: Number(p.reviews_count) || 0,
-            sizes: Array.isArray(p.sizes) && p.sizes.length > 0 ? p.sizes : ['UK 8', 'UK 10', 'UK 12', 'UK 14'],
-            colors: Array.isArray(p.colors) && p.colors.length > 0 ? p.colors : ['Champagne', 'Noir', 'Ivory'],
+            sizes: Array.isArray(p.sizes) && p.sizes.length > 0 ? p.sizes : [],
+            colors: [],  // Colors not stored in DB — removed from UI
             description: p.description || 'Impeccably tailored garment crafted with luxurious textiles and signature Noahvelle craftsmanship.',
             image: photo,
             hoverImage: hoverPhoto,
+            images: galleryImages,
             inStock: p.in_stock !== false,
             totalStock: p.total_stock,
             variations: p.variations || [],

@@ -793,8 +793,10 @@
 
 .offer-categories-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: var(--space-lg);
+  max-width: 980px;
+  margin: 0 auto;
 }
 
 .offer-card {
@@ -1075,11 +1077,6 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .offer-categories-grid .offer-card:last-child {
-    grid-column: span 2;
-    aspect-ratio: 16 / 7;
-  }
-
   .limited-banner {
     grid-template-columns: 1fr;
     min-height: auto;
@@ -1112,11 +1109,6 @@
 
   .offer-categories-grid {
     grid-template-columns: 1fr;
-  }
-
-  .offer-categories-grid .offer-card:last-child {
-    grid-column: span 1;
-    aspect-ratio: 3 / 4;
   }
 
   .offers-hero {

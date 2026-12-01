@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="NOAHVELLE seasonal sale — up to 50% off selected styles. Limited time offers on dresses, tops, accessories and more." />
   <title>NOAHVELLE — Offers &amp; Sales</title>
+  <link rel="icon" type="image/png" href="../assets/logo.PNG?v=1" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
   <link rel="stylesheet" href="../css/style.css" />
-  <link rel="stylesheet" href="../css/components.css" />
-  <link rel="stylesheet" href="../css/pages/product.css" />
-  <link rel="stylesheet" href="../css/pages/shop.css" />
-  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/components.css?v=2.8" />
+  <link rel="stylesheet" href="../css/pages/product.css?v=2.8" />
+  <link rel="stylesheet" href="../css/pages/shop.css?v=2.2" />
+  <link rel="stylesheet" href="../css/responsive.css?v=2.7" />
 </head>
 <body class="offers-page">
 
@@ -21,26 +22,28 @@
   <div id="header-placeholder"></div>
 
   <!-- ===== A. OFFERS HERO ===== -->
-  <section class="offers-hero" aria-label="Seasonal sale banner">
+  <section class="offers-hero" id="offers-hero" aria-label="Seasonal sale banner">
     <img
       class="offers-hero-bg"
-      src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1600&q=80"
-      alt="NOAHVELLE seasonal edit — editorial fashion imagery"
+      id="offers-hero-bg"
+      src=""
+      alt="NOAHVELLE seasonal edit"
       loading="eager"
       fetchpriority="high"
+      style="display:none;"
     />
     <div class="offers-hero-overlay"></div>
     <div class="offers-hero-content">
-      <p class="offers-hero-label">SEASONAL EDIT</p>
-      <h1>UP TO 50% OFF</h1>
-      <p class="offers-hero-subtitle">Discover selected styles at exclusive prices.</p>
-      <a href="shop.html" class="btn btn-primary">SHOP NOW</a>
+      <p class="offers-hero-label" id="offers-hero-label">SEASONAL EDIT</p>
+      <h1 id="offers-hero-heading">EXCLUSIVE OFFERS</h1>
+      <p class="offers-hero-subtitle" id="offers-hero-subtitle">Discover selected styles at exclusive prices.</p>
+      <a href="#sale-section" class="btn btn-primary" id="offers-hero-cta">SHOP NOW</a>
     </div>
   </section>
 
   <!-- ===== B. COUNTDOWN TIMER ===== -->
-  <div class="offer-timer" role="timer" aria-label="Sale countdown timer">
-    <p class="timer-label">SALE ENDS IN</p>
+  <div class="offer-timer" id="offer-timer" role="timer" aria-label="Sale countdown timer" style="display:none;">
+    <p class="timer-label" id="timer-label">OFFER ENDS IN</p>
     <div class="countdown">
       <div class="time-unit">
         <span id="days">00</span>
@@ -64,85 +67,31 @@
     </div>
   </div>
 
-  <!-- ===== C. OFFER CATEGORIES ===== -->
-  <section class="offer-categories" aria-labelledby="categories-heading">
+  <!-- ===== C. OFFER CATEGORIES (Top 2 Real DB Categories) ===== -->
+  <section class="offer-categories" id="offer-categories-section" aria-labelledby="categories-heading">
     <div class="section-header">
       <p class="page-label">CURATED FOR YOU</p>
       <h2 id="categories-heading">SHOP BY CATEGORY</h2>
     </div>
 
-    <div class="offer-categories-grid">
-
-      <!-- Card 1: Dresses -->
-      <article class="offer-card reveal">
-        <img
-          class="offer-card-img"
-          src="https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=800&q=80"
-          alt="Dresses on sale"
-          loading="lazy"
-        />
-        <div class="offer-card-overlay"></div>
-        <div class="offer-card-content">
-          <span class="offer-card-label">UP TO 30% OFF</span>
-          <h3>DRESSES</h3>
-          <a href="shop.html?category=dresses&sale=true" class="btn btn-outline" style="color:var(--color-white);border-color:rgba(255,255,255,0.6);">
-            SHOP DRESSES
-          </a>
-        </div>
-      </article>
-
-      <!-- Card 2: Tops & Bottoms -->
-      <article class="offer-card reveal">
-        <img
-          class="offer-card-img"
-          src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80"
-          alt="Tops and bottoms on sale"
-          loading="lazy"
-        />
-        <div class="offer-card-overlay"></div>
-        <div class="offer-card-content">
-          <span class="offer-card-label">UP TO 40% OFF</span>
-          <h3>TOPS &amp; BOTTOMS</h3>
-          <a href="shop.html?category=tops&sale=true" class="btn btn-outline" style="color:var(--color-white);border-color:rgba(255,255,255,0.6);">
-            SHOP NOW
-          </a>
-        </div>
-      </article>
-
-      <!-- Card 3: Accessories -->
-      <article class="offer-card reveal">
-        <img
-          class="offer-card-img"
-          src="https://images.unsplash.com/photo-1492707892479-7bc8d5a4ee93?w=800&q=80"
-          alt="Accessories on sale"
-          loading="lazy"
-        />
-        <div class="offer-card-overlay"></div>
-        <div class="offer-card-content">
-          <span class="offer-card-label">UP TO 50% OFF</span>
-          <h3>ACCESSORIES</h3>
-          <a href="shop.html?category=accessories&sale=true" class="btn btn-outline" style="color:var(--color-white);border-color:rgba(255,255,255,0.6);">
-            SHOP NOW
-          </a>
-        </div>
-      </article>
-
+    <div class="offer-categories-grid" id="offer-categories-grid">
+      <!-- Populated dynamically from DB via offers_summary.php -->
     </div>
   </section>
 
   <!-- ===== D. SALE PRODUCTS GRID ===== -->
-  <section class="sale-section" aria-labelledby="sale-heading">
+  <section class="sale-section" id="sale-section" aria-labelledby="sale-heading">
     <div class="sale-section-header">
       <p class="sale-section-label">EXCLUSIVE PRICES</p>
       <h2 id="sale-heading">ON SALE NOW</h2>
     </div>
 
     <div id="sale-grid" class="product-grid">
-      <!-- Sale products injected by JS from products.js (isOnSale: true) -->
+      <!-- Live DB offer products injected by JS -->
     </div>
 
     <!-- Load More (sale grid) -->
-    <div class="load-more-wrapper">
+    <div class="load-more-wrapper" id="sale-load-more-wrap" style="display:none;">
       <button class="load-more-btn" id="load-more-sale" aria-label="Load more sale products">
         Load More
       </button>
@@ -150,18 +99,19 @@
   </section>
 
   <!-- ===== E. LIMITED TIME BANNER ===== -->
-  <section class="limited-banner" aria-labelledby="limited-heading">
+  <section class="limited-banner" id="limited-banner" aria-labelledby="limited-heading" style="display:none;">
     <div class="limited-banner-image">
       <img
-        src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=900&q=80"
-        alt="Editorial fashion — limited time offer"
+        id="limited-banner-img"
+        src=""
+        alt="NOAHVELLE — limited time offer"
         loading="lazy"
       />
     </div>
     <div class="limited-banner-content">
-      <p class="limited-banner-eyebrow">DON'T MISS OUT</p>
+      <p class="limited-banner-eyebrow" id="limited-banner-eyebrow">DON'T MISS OUT</p>
       <h2 id="limited-heading">LIMITED TIME ONLY</h2>
-      <p>Exclusive pieces at exceptional value.<br />Once they're gone, they're gone.</p>
+      <p id="limited-banner-desc">Exclusive pieces at exceptional value.<br />Once they're gone, they're gone.</p>
       <a href="shop.html?sale=true" class="btn btn-primary">VIEW ALL OFFERS</a>
     </div>
   </section>
@@ -200,99 +150,234 @@
   </div>
 
   <!-- ===== SCRIPTS ===== -->
-  <script src="../js/main.js"></script>
-  <script src="../js/api.js"></script>
-  <script src="../js/products.js"></script>
-  <script src="../js/cart.js"></script>
-  <script src="../js/wishlist.js"></script>
-  <script src="../js/search.js"></script>
-  <script src="../js/filters.js"></script>
-  <script src="../js/components.js"></script>
+  <script src="../js/main.js?v=2.1"></script>
+  <script src="../js/api.js?v=2.4"></script>
+  <script src="../js/products.js?v=2.2"></script>
+  <script src="../js/cart.js?v=2.9"></script>
+  <script src="../js/wishlist.js?v=2.6"></script>
+  <script src="../js/search.js?v=2.4"></script>
+  <script src="../js/filters.js?v=2.4"></script>
+  <script src="../js/components.js?v=2.8"></script>
 
-  <!-- Countdown Timer Script -->
+  <!-- Live DB Offers, Hero Countdown & Sale Grid Script -->
   <script>
     (function () {
       'use strict';
 
-      const SALE_END_KEY = 'noahvelle_sale_end';
-      const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+      function escHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
 
-      function getSaleEnd() {
-        let end = localStorage.getItem(SALE_END_KEY);
-        if (!end || Number(end) < Date.now()) {
-          end = String(Date.now() + THREE_DAYS_MS);
-          localStorage.setItem(SALE_END_KEY, end);
-        }
-        return Number(end);
+      function resolveImg(path) {
+        if (!path) return '';
+        if (path.startsWith('http') || path.startsWith('../') || path.startsWith('/')) return path;
+        return '../' + path;
       }
 
       function pad(n) {
         return String(n).padStart(2, '0');
       }
 
-      function tick() {
-        const now = Date.now();
-        const diff = getSaleEnd() - now;
-
-        const daysEl    = document.getElementById('days');
-        const hoursEl   = document.getElementById('hours');
-        const minutesEl = document.getElementById('minutes');
-        const secondsEl = document.getElementById('seconds');
-
-        if (diff <= 0) {
-          if (daysEl) daysEl.textContent       = '00';
-          if (hoursEl) hoursEl.textContent     = '00';
-          if (minutesEl) minutesEl.textContent = '00';
-          if (secondsEl) secondsEl.textContent = '00';
+      let countdownInterval = null;
+      function startCountdown(endsAtDateStr) {
+        const timerWrap = document.getElementById('offer-timer');
+        if (!timerWrap || !endsAtDateStr) {
+          if (timerWrap) timerWrap.style.display = 'none';
+          return;
+        }
+        // End at 23:59:59 local time on endsAtDateStr (YYYY-MM-DD)
+        const parts = endsAtDateStr.split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) {
+          timerWrap.style.display = 'none';
+          return;
+        }
+        const endTs = new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59).getTime();
+        if (endTs <= Date.now()) {
+          timerWrap.style.display = 'none';
           return;
         }
 
-        const totalSecs = Math.max(0, Math.floor(diff / 1000));
-        const days      = Math.floor(totalSecs / 86400);
-        const hours     = Math.floor((totalSecs % 86400) / 3600);
-        const minutes   = Math.floor((totalSecs % 3600) / 60);
-        const seconds   = totalSecs % 60;
+        timerWrap.style.display = '';
+        if (countdownInterval) clearInterval(countdownInterval);
 
-        if (daysEl) daysEl.textContent       = pad(days);
-        if (hoursEl) hoursEl.textContent     = pad(hours);
-        if (minutesEl) minutesEl.textContent = pad(minutes);
-        if (secondsEl) secondsEl.textContent = pad(seconds);
+        function tick() {
+          const diff = endTs - Date.now();
+          const daysEl    = document.getElementById('days');
+          const hoursEl   = document.getElementById('hours');
+          const minutesEl = document.getElementById('minutes');
+          const secondsEl = document.getElementById('seconds');
+
+          if (diff <= 0) {
+            if (daysEl) daysEl.textContent = '00';
+            if (hoursEl) hoursEl.textContent = '00';
+            if (minutesEl) minutesEl.textContent = '00';
+            if (secondsEl) secondsEl.textContent = '00';
+            clearInterval(countdownInterval);
+            return;
+          }
+
+          const totalSecs = Math.floor(diff / 1000);
+          if (daysEl) daysEl.textContent = pad(Math.floor(totalSecs / 86400));
+          if (hoursEl) hoursEl.textContent = pad(Math.floor((totalSecs % 86400) / 3600));
+          if (minutesEl) minutesEl.textContent = pad(Math.floor((totalSecs % 3600) / 60));
+          if (secondsEl) secondsEl.textContent = pad(totalSecs % 60);
+        }
+
+        tick();
+        countdownInterval = setInterval(tick, 1000);
       }
 
-      document.addEventListener('DOMContentLoaded', function () {
-        tick();
-        setInterval(tick, 1000);
-      });
+      async function loadOffersSummary() {
+        try {
+          const apiBase = (window.NoahvelleAPI && window.NoahvelleAPI.BASE_URL) || '../backend/api/';
+          const res = await fetch(`${apiBase}offers_summary.php`, { credentials: 'same-origin' });
+          const json = await res.json();
+          if (!json || json.status !== 'success' || !json.data) return;
 
-      // ── Sale grid: inject sale products from products.js ──
-      document.addEventListener('DOMContentLoaded', function () {
+          const { hero, categories, banner } = json.data;
+
+          // 1. Hero Section
+          if (hero) {
+            const labelEl = document.getElementById('offers-hero-label');
+            const headEl  = document.getElementById('offers-hero-heading');
+            const subEl   = document.getElementById('offers-hero-subtitle');
+            const bgEl    = document.getElementById('offers-hero-bg');
+
+            if (labelEl) labelEl.textContent = hero.title || 'SEASONAL EDIT';
+            if (headEl) {
+              headEl.textContent = hero.discount_percent > 0
+                ? `UP TO ${hero.discount_percent}% OFF`
+                : 'EXCLUSIVE OFFERS';
+            }
+            if (subEl) {
+              subEl.textContent = hero.offer_count > 0
+                ? `Discover ${hero.offer_count} selected style${hero.offer_count === 1 ? '' : 's'} at exclusive prices.`
+                : 'Explore our latest curated atelier pieces.';
+            }
+            if (bgEl && hero.image) {
+              bgEl.src = resolveImg(hero.image);
+              bgEl.style.display = 'block';
+            }
+
+            // Countdown Clock from DB end date
+            if (hero.ends_at) {
+              startCountdown(hero.ends_at);
+            }
+          }
+
+          // 2. Top 2 Real DB Categories
+          const catGrid = document.getElementById('offer-categories-grid');
+          const catSection = document.getElementById('offer-categories-section');
+          if (catGrid) {
+            if (!Array.isArray(categories) || categories.length === 0) {
+              if (catSection) catSection.style.display = 'none';
+            } else {
+              catGrid.innerHTML = categories.slice(0, 2).map(cat => {
+                const discText = cat.max_discount > 0
+                  ? `UP TO ${cat.max_discount}% OFF`
+                  : `${cat.product_count} PIECE${cat.product_count === 1 ? '' : 'S'}`;
+                const targetUrl = `shop.html?cat=${encodeURIComponent(cat.slug)}${cat.offer_count > 0 ? '&sale=true' : ''}`;
+                return `
+                  <article class="offer-card reveal visible">
+                    <img
+                      class="offer-card-img"
+                      src="${escHtml(resolveImg(cat.image))}"
+                      alt="${escHtml(cat.name)}"
+                      loading="lazy"
+                    />
+                    <div class="offer-card-overlay"></div>
+                    <div class="offer-card-content">
+                      <span class="offer-card-label">${escHtml(discText)}</span>
+                      <h3>${escHtml((cat.name || '').toUpperCase())}</h3>
+                      <a href="${targetUrl}" class="btn btn-outline" style="color:var(--color-white);border-color:rgba(255,255,255,0.6);">
+                        SHOP ${escHtml((cat.name || '').toUpperCase())}
+                      </a>
+                    </div>
+                  </article>
+                `;
+              }).join('');
+            }
+          }
+
+          // 3. Limited Time Banner (Section E)
+          const bannerSec = document.getElementById('limited-banner');
+          const bannerImg = document.getElementById('limited-banner-img');
+          const bannerDesc = document.getElementById('limited-banner-desc');
+          if (bannerSec && banner && banner.has_active_offers) {
+            bannerSec.style.display = '';
+            if (bannerImg && banner.image) {
+              bannerImg.src = resolveImg(banner.image);
+            }
+            if (bannerDesc && hero && hero.ends_at) {
+              const formattedEnd = new Date(hero.ends_at + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+              bannerDesc.innerHTML = `Exclusive pieces at exceptional value.<br />Offer valid through ${escHtml(formattedEnd)}.`;
+            }
+          }
+        } catch (err) {
+          // Graceful fallback
+        }
+      }
+
+      // 4. Live DB Sale Products Grid
+      let saleProductsRendered = false;
+      function renderLiveSaleGrid() {
+        if (!window.liveProductsLoaded) return; // Wait for real DB products, never mock data
         const saleGrid = document.getElementById('sale-grid');
+        const loadMoreWrap = document.getElementById('sale-load-more-wrap');
         const loadMoreBtn = document.getElementById('load-more-sale');
-        if (!saleGrid || typeof window.PRODUCTS === 'undefined') return;
+        if (!saleGrid || !Array.isArray(window.PRODUCTS)) return;
+        if (saleProductsRendered) return;
+        saleProductsRendered = true;
 
-        const saleProducts = window.PRODUCTS.filter(function (p) { return p.isOnSale; });
+        const saleProducts = window.PRODUCTS.filter(p =>
+          p.isOnSale || (Number(p.discountPercent) > 0) || Boolean(p.offerBadge)
+        );
+
+        saleGrid.innerHTML = '';
+
+        if (saleProducts.length === 0) {
+          saleGrid.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 48px 20px;">
+              <p style="color: #756d63; font-size: 1rem; margin-bottom: 20px;">
+                There are no active product offers at the moment. Check back soon or explore our full collection.
+              </p>
+              <a href="shop.html" class="btn btn-primary">BROWSE ALL PIECES</a>
+            </div>
+          `;
+          if (loadMoreWrap) loadMoreWrap.style.display = 'none';
+          return;
+        }
+
         const PAGE_SIZE = 8;
         let rendered = 0;
 
         function renderPage() {
           const slice = saleProducts.slice(rendered, rendered + PAGE_SIZE);
-          slice.forEach(function (product) {
+          slice.forEach(product => {
             const card = window.createProductCard ? window.createProductCard(product) : null;
             if (card) saleGrid.appendChild(card);
           });
           rendered += slice.length;
-          if (rendered >= saleProducts.length && loadMoreBtn) {
-            loadMoreBtn.disabled = true;
-            loadMoreBtn.textContent = 'All items loaded';
+          if (loadMoreWrap) {
+            loadMoreWrap.style.display = rendered < saleProducts.length ? '' : 'none';
           }
         }
 
         renderPage();
-
         if (loadMoreBtn) {
           loadMoreBtn.addEventListener('click', renderPage);
         }
+        if (typeof window.syncWishlistButtons === 'function') {
+          window.syncWishlistButtons();
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        loadOffersSummary();
+        renderLiveSaleGrid();
       });
+      window.addEventListener('noahvelle:products-loaded', renderLiveSaleGrid);
+      document.addEventListener('noahvelle:products-loaded', renderLiveSaleGrid);
     })();
   </script>
 

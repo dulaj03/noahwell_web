@@ -8,6 +8,7 @@
 require_once __DIR__ . '/../config/Database.php';
 require_once __DIR__ . '/../helpers/response.php';
 require_once __DIR__ . '/../helpers/photo_resolver.php';
+require_once __DIR__ . '/../helpers/store_settings.php';
 
 handle_cors_preflight();
 
@@ -69,13 +70,22 @@ try {
         $revStmt->execute([$productId]);
         $ratingSummary = $revStmt->fetch();
 
-        // Fetch latest reviews list
-        $revListStmt = $webDb->prepare("SELECT id, reviewer_name, rating, title, comment, is_verified_purchase, created_at 
-                                        FROM reviews 
-                                        WHERE product_id = ? AND status = 'approved' 
-                                        ORDER BY created_at DESC LIMIT 10");
-        $revListStmt->execute([$productId]);
-        $reviews = $revListStmt->fetchAll();
+        // Fetch latest reviews list (prefer admin-selected reviews up to 5)
+        $selRevStmt = $webDb->prepare("SELECT id, reviewer_name, rating, title, comment, is_verified_purchase, is_selected, created_at 
+                                       FROM reviews 
+                                       WHERE product_id = ? AND status = 'approved' AND is_selected = 1 
+                                       ORDER BY created_at DESC LIMIT 5");
+        $selRevStmt->execute([$productId]);
+        $reviews = $selRevStmt->fetchAll();
+
+        if (empty($reviews)) {
+            $revListStmt = $webDb->prepare("SELECT id, reviewer_name, rating, title, comment, is_verified_purchase, is_selected, created_at 
+                                            FROM reviews 
+                                            WHERE product_id = ? AND status = 'approved' 
+                                            ORDER BY created_at DESC LIMIT 5");
+            $revListStmt->execute([$productId]);
+            $reviews = $revListStmt->fetchAll();
+        }
 
         // Fetch related products in the same category
         $relStmt = $posDb->prepare("SELECT p.id, p.name, p.price, p.image_url, c.name as category_name 
@@ -99,6 +109,24 @@ try {
 
         $resolvedPhotos = resolve_product_images($product['id'], $product['name'], $product['category_name'] ?? '', $product['image_url'] ?? '');
 
+        // Fetch multi-images (max 5) from noahvelle_web.product_images
+        $piStmt = $webDb->prepare("SELECT id, image_path FROM product_images WHERE product_id = ? ORDER BY sort_order ASC, id ASC LIMIT 5");
+        $piStmt->execute([$productId]);
+        $piRows = $piStmt->fetchAll();
+
+        $productImagesList = [];
+        foreach ($piRows as $pi) {
+            $productImagesList[] = 'backend/api/image.php?img_id=' . (int) $pi['id'];
+        }
+        if (empty($productImagesList)) {
+            $productImagesList[] = $resolvedPhotos['image'];
+        }
+        $primaryImg = $productImagesList[0];
+        $hoverImg = $productImagesList[1] ?? $primaryImg;
+
+        $offerMap = get_active_product_offers_map($webDb, [$productId]);
+        $pricing = apply_offer_to_product_price((float) $product['price'], $offerMap[$productId] ?? null);
+
         $response = [
             'status' => 'success',
             'data' => [
@@ -108,17 +136,21 @@ try {
                 'category' => ucwords(strtolower($product['category_name'] ?? 'Ready-To-Wear')),
                 'category_slug' => strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', trim($product['category_name'] ?? ''))),
                 'brand' => $product['brand'] ?? 'NOAHVELLE ATELIER',
-                'price' => (float) $product['price'],
-                'old_price' => null,
+                'price' => $pricing['price'],
+                'old_price' => $pricing['old_price'],
+                'discount_percent' => $pricing['discount_percent'],
+                'offer_badge' => $pricing['offer_badge'],
+                'is_seasonal_offer' => $pricing['is_seasonal_offer'],
                 'description' => $product['description'] ?: 'Impeccably tailored garment crafted with luxurious textiles and signature Noahvelle craftsmanship.',
-                'image' => $resolvedPhotos['image'],
-                'hover_image' => $resolvedPhotos['hover_image'],
+                'image' => $primaryImg,
+                'hover_image' => $hoverImg,
+                'images' => $productImagesList,
                 'proxy_image' => 'backend/api/image.php?id=' . $product['id'],
                 'raw_image_url' => $product['image_url'],
                 'total_stock' => $totalStock,
                 'in_stock' => $totalStock > 0,
-                'sizes' => !empty($sizes) ? $sizes : ['UK 8', 'UK 10', 'UK 12', 'UK 14'],
-                'colors' => !empty($colors) ? $colors : ['Champagne', 'Noir', 'Ivory'],
+                'sizes' => !empty($sizes) ? $sizes : [],
+                'colors' => !empty($colors) ? $colors : [],
                 'variations' => $variations,
                 'rating' => round((float) ($ratingSummary['average_rating'] ?? 5.0), 1),
                 'reviews_count' => (int) ($ratingSummary['total_reviews'] ?? 0),
@@ -229,6 +261,27 @@ try {
         }
     }
 
+    // Preload multi-images for all listed products from noahvelle_web.product_images
+    $imagesByProduct = [];
+    if (!empty($rows)) {
+        $pIds = array_map(fn($r) => (int) $r['id'], $rows);
+        $ph = implode(',', array_fill(0, count($pIds), '?'));
+        $piAll = $webDb->prepare("SELECT id, product_id FROM product_images WHERE product_id IN ($ph) ORDER BY sort_order ASC, id ASC");
+        $piAll->execute($pIds);
+        foreach ($piAll->fetchAll() as $pi) {
+            $pidKey = (int) $pi['product_id'];
+            if (!isset($imagesByProduct[$pidKey])) {
+                $imagesByProduct[$pidKey] = [];
+            }
+            if (count($imagesByProduct[$pidKey]) < 5) {
+                $imagesByProduct[$pidKey][] = 'backend/api/image.php?img_id=' . (int) $pi['id'];
+            }
+        }
+    }
+
+    // Preload active product offers from noahvelle_web.product_offers
+    $offersByProduct = !empty($productIds) ? get_active_product_offers_map($webDb, $productIds) : [];
+
     // Format products
     $items = [];
     foreach ($rows as $p) {
@@ -252,6 +305,13 @@ try {
         $catSlug = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', trim($p['category_name'] ?? '')));
 
         $resolvedPhotos = resolve_product_images($pid, $p['name'], $p['category_name'] ?? '', $p['image_url'] ?? '');
+        $pImages = $imagesByProduct[$pid] ?? [];
+        if (empty($pImages)) {
+            $pImages = [$resolvedPhotos['image']];
+        }
+        $primaryImg = $pImages[0];
+        $hoverImg = $pImages[1] ?? $primaryImg;
+        $pricing = apply_offer_to_product_price((float) $p['price'], $offersByProduct[$pid] ?? null);
 
         $items[] = [
             'id' => $pid,
@@ -260,16 +320,20 @@ try {
             'category' => $catName,
             'category_slug' => $catSlug,
             'brand' => $p['brand'] ?? 'NOAHVELLE',
-            'price' => (float) $p['price'],
-            'old_price' => null,
-            'image' => $resolvedPhotos['image'],
-            'hover_image' => $resolvedPhotos['hover_image'],
+            'price' => $pricing['price'],
+            'old_price' => $pricing['old_price'],
+            'discount_percent' => $pricing['discount_percent'],
+            'offer_badge' => $pricing['offer_badge'],
+            'is_seasonal_offer' => $pricing['is_seasonal_offer'],
+            'image' => $primaryImg,
+            'hover_image' => $hoverImg,
+            'images' => $pImages,
             'proxy_image' => 'backend/api/image.php?id=' . $pid,
             'description' => $p['description'] ?: 'Impeccably tailored garment crafted with luxurious textiles and signature Noahvelle craftsmanship.',
             'total_stock' => $totalStock,
             'in_stock' => $totalStock > 0,
-            'sizes' => !empty($sizes) ? $sizes : ['UK 8', 'UK 10', 'UK 12', 'UK 14'],
-            'colors' => !empty($colors) ? $colors : ['Champagne', 'Noir', 'Ivory'],
+            'sizes' => !empty($sizes) ? $sizes : [],
+            'colors' => !empty($colors) ? $colors : [],
             'variations' => $pVariations,
             'rating' => 5.0,
             'reviews_count' => 0

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>NOAHVELLE — Atelier Management Portal</title>
+  <link rel="icon" type="image/png" href="assets/logo.PNG?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-obsidian: #151412;
+      --bg-card: #1d1b18;
+      --border-subtle: rgba(212, 197, 169, 0.16);
+      --border-focus: #c9b99a;
+      --text-ivory: #f6f3ee;
+      --text-muted: #9e9689;
+      --gold: #c9b99a;
+      --danger: #e06c65;
+    }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #23201b 0%, var(--bg-obsidian) 65%);
+      color: var(--text-ivory);
+      font-family: 'Jost', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .admin-login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 48px 40px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .brand-mark {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .brand-mark .admin-logo-crest {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      border-radius: 6px;
+      border: 1px solid rgba(212, 197, 169, 0.4);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      margin: 0 auto 16px auto;
+      display: block;
+    }
+    .brand-mark .eyebrow {
+      font-size: 0.68rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .brand-mark h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 400;
+      font-size: 2rem;
+      letter-spacing: 0.18em;
+      color: var(--text-ivory);
+    }
+    .brand-mark p {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 300;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .input-wrap {
+      position: relative;
+    }
+    .form-group input {
+      width: 100%;
+      background: #141210;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-ivory);
+      padding: 13px 14px;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .form-group input:focus {
+      border-color: var(--border-focus);
+    }
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .toggle-pass:hover { color: var(--gold); }
+    .error-banner {
+      display: none;
+      background: rgba(224, 108, 101, 0.12);
+      border: 1px solid rgba(224, 108, 101, 0.4);
+      color: #f3a19c;
+      padding: 11px 14px;
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 14px 20px;
+      background: var(--gold);
+      color: #151412;
+      border: none;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+    .btn-submit:hover { background: #dcd0ba; }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .footer-note {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .footer-note a {
+      color: var(--gold);
+      text-decoration: none;
+      letter-spacing: 0.06em;
+    }
+    .footer-note a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="admin-login-card">
+    <div class="brand-mark">
+      <img src="assets/logo.PNG" alt="NOAHVELLE Crest" class="admin-logo-crest" />
+      <span class="eyebrow">PANDAN LABS &bull; ADMIN PORTAL</span>
+      <h1>NOAHVELLE</h1>
+      <p>Sign in with your administrator credentials</p>
+    </div>
+
+    <div class="error-banner" id="login-error" role="alert"></div>
+
+    <form id="admin-login-form" novalidate>
+      <div class="form-group">
+        <label for="admin-identifier">Username or Email</label>
+        <input type="text" id="admin-identifier" required autocomplete="username" placeholder="admin or admin@noahvelle.com" />
+      </div>
+
+      <div class="form-group">
+        <label for="admin-password">Password</label>
+        <div class="input-wrap">
+          <input type="password" id="admin-password" required autocomplete="current-password" placeholder="Enter password" />
+          <button type="button" class="toggle-pass" id="toggle-pass-btn">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="login-submit-btn">SIGN IN TO PANEL</button>
+    </form>
+
+    <div class="footer-note">
+      <span>Protected Atelier Console</span>
+      <a href="index.html">&larr; Back to Store</a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      const API_URL = 'backend/api/admin.php';
+
+      // If already signed in as admin, go straight to panel.html
+      fetch(API_URL + '?action=check', { credentials: 'same-origin' })
+        .then(r => r.json())
+        .then(res => {
+          if (res && res.authenticated && res.admin && res.admin.role === 'admin') {
+            window.location.replace('panel.html');
+          }
+        })
+        .catch(() => {});
+
+      const passInput = document.getElementById('admin-password');
+      const toggleBtn = document.getElementById('toggle-pass-btn');
+      if (toggleBtn && passInput) {
+        toggleBtn.addEventListener('click', () => {
+          const isPass = passInput.type === 'password';
+          passInput.type = isPass ? 'text' : 'password';
+          toggleBtn.textContent = isPass ? 'Hide' : 'Show';
+        });
+      }
+
+      const form = document.getElementById('admin-login-form');
+      const errBox = document.getElementById('login-error');
+      const submitBtn = document.getElementById('login-submit-btn');
+
+      function showError(msg) {
+        errBox.textContent = msg;
+        errBox.style.display = 'block';
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errBox.style.display = 'none';
+
+        const identifier = document.getElementById('admin-identifier').value.trim();
+        const password = passInput.value;
+
+        if (!identifier || !password) {
+          showError('Please enter both your username or email and password.');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'AUTHENTICATING...';
+
+        try {
+          const res = await fetch(API_URL + '?action=login', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ identifier, password })
+          });
+          const data = await res.json();
+
+          if (res.ok && data.status === 'success' && data.admin) {
+            window.location.replace('panel.html');
+            return;
+          }
+          showError(data.message || 'Invalid credentials or insufficient privileges.');
+        } catch (err) {
+          showError('Unable to reach authentication server. Ensure XAMPP Apache is running.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'SIGN IN TO PANEL';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

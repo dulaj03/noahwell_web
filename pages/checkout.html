@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NOAHVELLE — Secure Checkout & Payment Gateway." />
+  <title>NOAHVELLE — Checkout</title>
+  <link rel="icon" type="image/png" href="../assets/logo.PNG?v=1" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/components.css?v=2.8" />
+  <link rel="stylesheet" href="../css/pages/checkout.css?v=1.0" />
+</head>
+<body class="checkout-page">
+
+  <!-- Top Minimal Checkout Bar -->
+  <header class="checkout-topbar">
+    <div class="checkout-topbar-inner">
+      <a href="../index.html" class="checkout-brand-link">
+        <img src="../assets/logo.PNG" alt="NOAHVELLE Crest" class="checkout-brand-logo" />
+        <span class="checkout-brand-wordmark">NOAHVELLE</span>
+      </a>
+      <a href="cart.html" class="checkout-back-bag">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+        Back to Bag
+      </a>
+    </div>
+  </header>
+
+  <!-- Main 2-Column Checkout Layout -->
+  <main id="checkout-main" class="checkout-main-wrap">
+
+    <!-- LEFT COLUMN: Contact, Delivery, Shipping, Payment, Billing -->
+    <div class="checkout-left-col">
+      <form id="ck-form">
+
+        <!-- 1. CONTACT -->
+        <section class="ck-section">
+          <div class="ck-section-header">
+            <h2 class="ck-section-title">Contact</h2>
+            <a href="login.html?redirect=checkout.html" id="ck-signin-link" class="ck-signin-link">Sign in</a>
+          </div>
+          <div class="ck-field">
+            <input type="email" id="ck-email" class="ck-input" required placeholder="Email" autocomplete="email" />
+          </div>
+          <label class="ck-checkbox-row">
+            <input type="checkbox" id="ck-news-optin" />
+            <span>Email me with news and offers</span>
+          </label>
+        </section>
+
+        <!-- 2. DELIVERY -->
+        <section class="ck-section">
+          <div class="ck-section-header">
+            <h2 class="ck-section-title">Delivery</h2>
+          </div>
+
+          <div class="ck-delivery-toggle" role="tablist" aria-label="Delivery method">
+            <button type="button" class="ck-delivery-opt active" data-delivery="ship" id="ck-del-ship">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              Ship
+            </button>
+            <button type="button" class="ck-delivery-opt" data-delivery="pickup" id="ck-del-pickup">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Pickup
+            </button>
+          </div>
+
+          <div id="ck-shipping-fields">
+            <div class="ck-field">
+              <label class="ck-label-mini" for="ck-country">Country/Region</label>
+              <select id="ck-country" class="ck-select">
+                <option value="Sri Lanka" selected>Sri Lanka</option>
+              </select>
+            </div>
+
+            <div class="ck-field-grid">
+              <div class="ck-field">
+                <input type="text" id="ck-first-name" class="ck-input" required placeholder="First name" autocomplete="given-name" />
+              </div>
+              <div class="ck-field">
+                <input type="text" id="ck-last-name" class="ck-input" required placeholder="Last name" autocomplete="family-name" />
+              </div>
+            </div>
+
+            <div class="ck-field">
+              <input type="text" id="ck-address" class="ck-input" required placeholder="Address" autocomplete="street-address" />
+            </div>
+
+            <div class="ck-field">
+              <input type="text" id="ck-apt" class="ck-input" placeholder="Apartment, suite, etc. (optional)" autocomplete="address-line2" />
+            </div>
+
+            <div class="ck-field-grid">
+              <div class="ck-field">
+                <input type="text" id="ck-city" class="ck-input" required placeholder="City" value="Colombo" autocomplete="address-level2" />
+              </div>
+              <div class="ck-field">
+                <input type="text" id="ck-postal" class="ck-input" placeholder="Postal code (optional)" autocomplete="postal-code" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Pickup Info Box (shown only when Pickup is selected) -->
+          <div id="ck-pickup-box" style="display:none; padding: 14px 16px; border: 1px solid #D8D0C5; border-radius: 8px; background: #FAF8F5; margin-bottom: 12px; font-size: 0.88rem;">
+            <strong>NOAHVELLE Atelier Boutique</strong><br />
+            <span style="color:#6B6B6B;">Ready for pickup within 24 hours. We'll notify you via email &amp; phone once your order is prepared.</span>
+          </div>
+
+          <div class="ck-field">
+            <input type="tel" id="ck-phone" class="ck-input" required placeholder="Phone" autocomplete="tel" />
+          </div>
+
+          <label class="ck-checkbox-row">
+            <input type="checkbox" id="ck-save-info" checked />
+            <span>Save this information for next time</span>
+          </label>
+        </section>
+
+        <!-- 3. SHIPPING METHOD -->
+        <section class="ck-section" id="ck-shipping-method-section">
+          <div class="ck-section-header">
+            <h2 class="ck-section-title">Shipping method</h2>
+          </div>
+          <div class="ck-shipping-box">
+            <span>Standard Islandwide Courier</span>
+            <strong id="ck-shipping-method-fee">FREE</strong>
+          </div>
+        </section>
+
+        <!-- 4. PAYMENT (ONLY Koko, Mintpay & PayHere — NO COD) -->
+        <section class="ck-section">
+          <div class="ck-section-header">
+            <h2 class="ck-section-title">Payment</h2>
+          </div>
+          <p class="ck-section-sub">All transactions are secure and encrypted.</p>
+
+          <div class="ck-accordion-group" id="ck-payment-group">
+
+            <!-- Method 1: Koko -->
+            <div class="ck-accordion-item active" data-method="koko">
+              <div class="ck-accordion-head">
+                <label class="ck-radio-wrap">
+                  <input type="radio" name="ck_payment_method" value="koko" checked />
+                  <span>Koko: Buy Now Pay Later</span>
+                </label>
+                <div class="ck-card-badges" aria-label="Accepted cards: Visa, Mastercard">
+                  <span class="ck-badge-pill ck-badge-visa">VISA</span>
+                  <span class="ck-badge-pill ck-badge-mc" title="Mastercard">
+                    <span class="ck-mc-dots"><span></span><span></span></span>
+                  </span>
+                </div>
+              </div>
+              <div class="ck-accordion-body">
+                <svg class="ck-redirect-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 15h4M15 9l3 3-3 3"/><path d="M9 12h9"/></svg>
+                After clicking "Pay now", you'll be redirected to <strong>Koko</strong> to split your purchase into 3 interest-free installments.
+              </div>
+            </div>
+
+            <!-- Method 2: Mintpay -->
+            <div class="ck-accordion-item" data-method="mintpay">
+              <div class="ck-accordion-head">
+                <label class="ck-radio-wrap">
+                  <input type="radio" name="ck_payment_method" value="mintpay" />
+                  <span>Mintpay | Shop now. Pay later.</span>
+                </label>
+                <div class="ck-card-badges" aria-label="Accepted cards: Visa, Mastercard">
+                  <span class="ck-badge-pill ck-badge-visa">VISA</span>
+                  <span class="ck-badge-pill ck-badge-mc" title="Mastercard">
+                    <span class="ck-mc-dots"><span></span><span></span></span>
+                  </span>
+                </div>
+              </div>
+              <div class="ck-accordion-body">
+                <svg class="ck-redirect-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 15h4M15 9l3 3-3 3"/><path d="M9 12h9"/></svg>
+                After clicking "Pay now", you'll be redirected to <strong>Mintpay</strong> to complete your purchase in 3 interest-free payments.
+              </div>
+            </div>
+
+            <!-- Method 3: Bank Card / Bank Account - PayHere -->
+            <div class="ck-accordion-item" data-method="payhere">
+              <div class="ck-accordion-head">
+                <label class="ck-radio-wrap">
+                  <input type="radio" name="ck_payment_method" value="payhere" />
+                  <span>Bank Card / Bank Account - PayHere</span>
+                </label>
+                <div class="ck-card-badges" aria-label="Accepted cards: Visa, Mastercard, American Express and more">
+                  <span class="ck-badge-pill ck-badge-visa">VISA</span>
+                  <span class="ck-badge-pill ck-badge-mc" title="Mastercard">
+                    <span class="ck-mc-dots"><span></span><span></span></span>
+                  </span>
+                  <span class="ck-badge-pill ck-badge-amex">AMEX</span>
+                  <span class="ck-badge-pill ck-badge-more">+2</span>
+                </div>
+              </div>
+              <div class="ck-accordion-body">
+                <svg class="ck-redirect-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                After clicking "Pay now", you'll be redirected to <strong>PayHere</strong> to complete your purchase securely with Visa, Mastercard, American Express, or Online Banking.
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- 5. BILLING ADDRESS -->
+        <section class="ck-section">
+          <div class="ck-section-header">
+            <h2 class="ck-section-title">Billing address</h2>
+          </div>
+
+          <div class="ck-accordion-group" id="ck-billing-group">
+            <div class="ck-accordion-item active" data-billing="same">
+              <div class="ck-accordion-head">
+                <label class="ck-radio-wrap">
+                  <input type="radio" name="ck_billing_mode" value="same" checked />
+                  <span>Same as shipping address</span>
+                </label>
+              </div>
+            </div>
+            <div class="ck-accordion-item" data-billing="different">
+              <div class="ck-accordion-head">
+                <label class="ck-radio-wrap">
+                  <input type="radio" name="ck_billing_mode" value="different" />
+                  <span>Use a different billing address</span>
+                </label>
+              </div>
+              <div class="ck-accordion-body" style="text-align:left;">
+                <div class="ck-field-grid">
+                  <div class="ck-field">
+                    <input type="text" id="ck-bill-first" class="ck-input" placeholder="First name" />
+                  </div>
+                  <div class="ck-field">
+                    <input type="text" id="ck-bill-last" class="ck-input" placeholder="Last name" />
+                  </div>
+                </div>
+                <div class="ck-field">
+                  <input type="text" id="ck-bill-address" class="ck-input" placeholder="Billing street address" />
+                </div>
+                <div class="ck-field-grid">
+                  <div class="ck-field">
+                    <input type="text" id="ck-bill-city" class="ck-input" placeholder="City" />
+                  </div>
+                  <div class="ck-field">
+                    <input type="tel" id="ck-bill-phone" class="ck-input" placeholder="Phone (optional)" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Submit -->
+        <button type="submit" id="ck-pay-now-btn" class="ck-pay-btn">Pay now</button>
+
+      </form>
+    </div>
+
+    <!-- RIGHT COLUMN: Sticky Order Summary -->
+    <aside class="checkout-right-col" aria-label="Order summary">
+      <div class="checkout-summary-sticky">
+
+        <div class="ck-items-list" id="ck-items-list">
+          <!-- Injected by JS from cart -->
+        </div>
+
+        <form id="ck-promo-form" class="ck-promo-row">
+          <input type="text" id="ck-promo-input" class="ck-input" placeholder="Discount code or gift card" />
+          <button type="submit" class="ck-promo-btn">Apply</button>
+        </form>
+
+        <div class="ck-totals-box">
+          <div class="ck-total-row">
+            <span>Subtotal</span>
+            <span id="ck-subtotal">LKR 0.00</span>
+          </div>
+          <div class="ck-total-row" id="ck-discount-row" style="display:none;color:#2D6A4F;">
+            <span>Discount</span>
+            <span id="ck-discount">-LKR 0.00</span>
+          </div>
+          <div class="ck-total-row">
+            <span>Shipping</span>
+            <span id="ck-shipping">FREE</span>
+          </div>
+          <div class="ck-total-grand">
+            <span>Total</span>
+            <span><span class="ck-currency-tag">LKR</span><span id="ck-total">LKR 0.00</span></span>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- ORDER CONFIRMATION VIEW (Hidden until order completes) -->
+  <section id="ck-success-view" style="display:none; padding: 24px;">
+    <div class="ck-success-card">
+      <div class="ck-success-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <p style="font-size:0.75rem;letter-spacing:0.18em;text-transform:uppercase;color:#8B5E1A;margin:0 0 8px;">NOAHVELLE ATELIER</p>
+      <h1 style="font-family:var(--font-heading,'Playfair Display',serif);font-size:2rem;font-weight:400;margin:0 0 10px;">Thank You For Your Order</h1>
+      <p style="color:#6B6B6B;font-size:0.95rem;margin-bottom:20px;">
+        Your order <strong id="ck-confirmed-num" style="color:#1A1A1A;">NV-00000</strong> has been placed via <strong id="ck-confirmed-method" style="color:#1A1A1A;">PayHere</strong>.
+      </p>
+      <p style="color:#756D63;font-size:0.86rem;margin-bottom:28px;">
+        We've recorded your order and prepared your pieces for dispatch. You can track your order anytime from your account.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="shop.html" class="btn btn-primary">CONTINUE SHOPPING</a>
+        <a href="account.html#orders" class="btn btn-outline">VIEW MY ORDERS</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="../js/main.js?v=2.1"></script>
+  <script src="../js/api.js?v=2.4"></script>
+  <script src="../js/products.js?v=2.2"></script>
+  <script src="../js/cart.js?v=2.9"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const PROMO_RATES = { 'NOAHVELLE10': 0.10, 'WELCOME20': 0.20, 'ELEGANCE15': 0.15 };
+      let deliveryMode = 'ship';
+      let appliedPromoRate = 0;
+      let shippingRules = { threshold_items: 2, below_fee: 400, above_mode: 'free', above_fee: 0 };
+
+      function computeShippingFee(totalItems) {
+        if (deliveryMode === 'pickup' || totalItems <= 0) return 0;
+        if (totalItems < (Number(shippingRules.threshold_items) || 2)) {
+          return Number(shippingRules.below_fee) || 0;
+        }
+        return shippingRules.above_mode === 'free' ? 0 : (Number(shippingRules.above_fee) || 0);
+      }
+
+      async function loadShippingRules() {
+        try {
+          const apiBase = (window.NoahvelleAPI && window.NoahvelleAPI.BASE_URL) || '../backend/api/';
+          const res = await fetch(`${apiBase}settings.php`, { credentials: 'same-origin' });
+          const json = await res.json();
+          if (json && json.status === 'success' && json.data && json.data.shipping) {
+            shippingRules = json.data.shipping;
+            renderSummary();
+          }
+        } catch (e) {}
+      }
+
+      function escHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function fmt(val) {
+        return `LKR ${Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+
+      function renderSummary() {
+        const cart = window.getCart ? window.getCart() : [];
+        const itemsList = document.getElementById('ck-items-list');
+        const payBtn = document.getElementById('ck-pay-now-btn');
+
+        if (!itemsList) return;
+
+        if (cart.length === 0) {
+          itemsList.innerHTML = `
+            <div style="padding:20px;background:#fff;border:1px solid #e8e0d5;border-radius:6px;text-align:center;">
+              <p style="margin:0 0 12px;color:#756d63;">Your shopping bag is empty.</p>
+              <a href="shop.html" class="btn btn-outline btn-sm">Browse Collection</a>
+            </div>
+          `;
+          if (payBtn) payBtn.disabled = true;
+        } else {
+          if (payBtn) payBtn.disabled = false;
+          itemsList.innerHTML = cart.map(item => `
+            <div class="ck-item-row">
+              <div class="ck-item-left">
+                <div class="ck-item-thumb-wrap">
+                  <img src="${escHtml(item.image)}" alt="${escHtml(item.name)}" />
+                  <span class="ck-item-qty-badge">${item.quantity || 1}</span>
+                </div>
+                <div>
+                  <p class="ck-item-name">${escHtml(item.name)}</p>
+                  <span class="ck-item-meta">${escHtml(item.size || 'One Size')}</span>
+                </div>
+              </div>
+              <span class="ck-item-price">${fmt((item.price || 0) * (item.quantity || 1))}</span>
+            </div>
+          `).join('');
+        }
+
+        const subtotal = cart.reduce((s, it) => s + (Number(it.price || 0) * (Number(it.quantity) || 1)), 0);
+        const totalItems = cart.reduce((s, it) => s + (Number(it.quantity) || 1), 0);
+        const discount = subtotal * appliedPromoRate;
+        const shipping = computeShippingFee(totalItems);
+        const total = Math.max(0, subtotal - discount + shipping);
+
+        const subEl = document.getElementById('ck-subtotal');
+        const discRow = document.getElementById('ck-discount-row');
+        const discEl = document.getElementById('ck-discount');
+        const shipEl = document.getElementById('ck-shipping');
+        const shipMethodEl = document.getElementById('ck-shipping-method-fee');
+        const totalEl = document.getElementById('ck-total');
+
+        if (subEl) subEl.textContent = fmt(subtotal);
+        if (discRow && discEl) {
+          if (discount > 0) {
+            discRow.style.display = 'flex';
+            discEl.textContent = `-${fmt(discount)}`;
+          } else {
+            discRow.style.display = 'none';
+          }
+        }
+        const shipText = shipping === 0 ? 'FREE' : fmt(shipping);
+        if (shipEl) shipEl.textContent = shipText;
+        if (shipMethodEl) shipMethodEl.textContent = shipText;
+        if (totalEl) totalEl.textContent = fmt(total).replace('LKR ', '');
+      }
+
+      function prefillUser() {
+        try {
+          const raw = localStorage.getItem('noahvelle_session') === 'true' ? localStorage.getItem('noahvelle_user') : null;
+          const signLink = document.getElementById('ck-signin-link');
+          if (!raw) return;
+          const u = JSON.parse(raw);
+          if (!u || !u.email) return;
+
+          if (signLink) signLink.style.display = 'none';
+          const setVal = (id, val) => { const el = document.getElementById(id); if (el && !el.value && val) el.value = val; };
+          setVal('ck-email', u.email);
+          setVal('ck-first-name', u.firstName || u.first_name);
+          setVal('ck-last-name', u.lastName || u.last_name);
+          setVal('ck-address', u.address);
+          setVal('ck-city', u.city || 'Colombo');
+          setVal('ck-postal', u.postalCode || u.postal_code);
+          setVal('ck-phone', u.phone);
+        } catch (e) {}
+      }
+
+      async function handleGatewayReturn() {
+        const params = new URLSearchParams(window.location.search);
+        const gw = params.get('gateway');
+        const status = params.get('status');
+        const orderNum = params.get('order');
+        if (!gw || !orderNum) return;
+
+        const apiBase = (window.NoahvelleAPI && window.NoahvelleAPI.BASE_URL) || '../backend/api/';
+        const showSuccess = (methodLabel) => {
+          if (window.clearCart) window.clearCart();
+          document.getElementById('checkout-main').style.display = 'none';
+          const sv = document.getElementById('ck-success-view');
+          if (sv) sv.style.display = 'block';
+          const numEl = document.getElementById('ck-confirmed-num');
+          const methEl = document.getElementById('ck-confirmed-method');
+          if (numEl) numEl.textContent = orderNum;
+          if (methEl) methEl.textContent = methodLabel;
+          if (window.showToast) window.showToast(`Payment confirmed for ${orderNum}!`, 'success');
+        };
+
+        if (gw === 'mintpay') {
+          try {
+            const vr = await fetch(`${apiBase}payment_gateway.php?action=verify_mintpay&order=${encodeURIComponent(orderNum)}`, { credentials: 'same-origin' });
+            const vj = await vr.json();
+            if (vj && vj.status === 'success' && vj.payment_status === 'paid') {
+              showSuccess('Mintpay');
+              return;
+            }
+            if (window.showToast) window.showToast('Mintpay payment was not approved or was cancelled.', 'error');
+          } catch (e) {
+            if (status === 'success') showSuccess('Mintpay');
+          }
+        } else if (gw === 'koko') {
+          if (status === 'return') {
+            showSuccess('Koko: Buy Now Pay Later');
+          } else {
+            if (window.showToast) window.showToast('Koko payment was cancelled. You can retry below.', 'error');
+          }
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        handleGatewayReturn();
+        prefillUser();
+        renderSummary();
+        loadShippingRules();
+
+        // Delivery toggle (Ship / Pickup)
+        document.querySelectorAll('.ck-delivery-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.ck-delivery-opt').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            deliveryMode = btn.dataset.delivery;
+
+            const shipFields = document.getElementById('ck-shipping-fields');
+            const pickupBox = document.getElementById('ck-pickup-box');
+            const shipSec = document.getElementById('ck-shipping-method-section');
+
+            const isPickup = deliveryMode === 'pickup';
+            if (shipFields) shipFields.style.display = isPickup ? 'none' : '';
+            if (pickupBox) pickupBox.style.display = isPickup ? '' : 'none';
+            if (shipSec) shipSec.style.display = isPickup ? 'none' : '';
+
+            // Toggle required attributes for shipping inputs when Pickup
+            ['ck-first-name', 'ck-last-name', 'ck-address', 'ck-city'].forEach(id => {
+              const inp = document.getElementById(id);
+              if (inp) inp.required = !isPickup;
+            });
+
+            renderSummary();
+          });
+        });
+
+        // Payment method accordion
+        document.querySelectorAll('#ck-payment-group .ck-accordion-item').forEach(item => {
+          const head = item.querySelector('.ck-accordion-head');
+          const radio = item.querySelector('input[type="radio"]');
+          const activate = () => {
+            document.querySelectorAll('#ck-payment-group .ck-accordion-item').forEach(i => i.classList.remove('active'));
+            item.classList.add('active');
+            if (radio) radio.checked = true;
+          };
+          if (head) head.addEventListener('click', activate);
+          if (radio) radio.addEventListener('change', activate);
+        });
+
+        // Billing address accordion
+        document.querySelectorAll('#ck-billing-group .ck-accordion-item').forEach(item => {
+          const head = item.querySelector('.ck-accordion-head');
+          const radio = item.querySelector('input[type="radio"]');
+          const activate = () => {
+            document.querySelectorAll('#ck-billing-group .ck-accordion-item').forEach(i => i.classList.remove('active'));
+            item.classList.add('active');
+            if (radio) radio.checked = true;
+          };
+          if (head) head.addEventListener('click', activate);
+          if (radio) radio.addEventListener('change', activate);
+        });
+
+        // Promo code form
+        document.getElementById('ck-promo-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const code = (document.getElementById('ck-promo-input')?.value || '').trim().toUpperCase();
+          if (PROMO_RATES[code]) {
+            appliedPromoRate = PROMO_RATES[code];
+            if (window.showToast) window.showToast(`Code "${code}" applied!`, 'success');
+            renderSummary();
+          } else {
+            if (window.showToast) window.showToast('Invalid promo code.', 'error');
+          }
+        });
+
+        // Form submission -> Create Order
+        document.getElementById('ck-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const cart = window.getCart ? window.getCart() : [];
+          if (!cart.length) return;
+
+          const payBtn = document.getElementById('ck-pay-now-btn');
+          const selectedMethod = document.querySelector('input[name="ck_payment_method"]:checked')?.value || 'payhere';
+          const methodLabels = {
+            koko: 'Koko: Buy Now Pay Later',
+            mintpay: 'Mintpay',
+            payhere: 'PayHere (Bank Card / Bank Account)'
+          };
+
+          const email = document.getElementById('ck-email').value.trim();
+          const phone = document.getElementById('ck-phone').value.trim();
+          let fullName = '';
+          let address = '';
+          let city = 'Colombo';
+          let postal = '';
+
+          if (deliveryMode === 'pickup') {
+            fullName = (email.split('@')[0] || 'Boutique Pickup Guest');
+            address = 'Store Pickup — NOAHVELLE Atelier';
+          } else {
+            const fn = document.getElementById('ck-first-name').value.trim();
+            const ln = document.getElementById('ck-last-name').value.trim();
+            const addr = document.getElementById('ck-address').value.trim();
+            const apt = document.getElementById('ck-apt').value.trim();
+            fullName = `${fn} ${ln}`.trim();
+            address = apt ? `${addr}, ${apt}` : addr;
+            city = document.getElementById('ck-city').value.trim() || 'Colombo';
+            postal = document.getElementById('ck-postal').value.trim();
+          }
+
+          if (payBtn) {
+            payBtn.disabled = true;
+            payBtn.textContent = `REDIRECTING TO ${selectedMethod.toUpperCase()}...`;
+          }
+
+          try {
+            const orderData = {
+              name: fullName,
+              email,
+              phone,
+              address,
+              city,
+              postal_code: postal,
+              delivery_type: deliveryMode,
+              payment_method: selectedMethod,
+              notes: deliveryMode === 'pickup' ? 'Store Pickup' : '',
+              items: cart
+            };
+
+            const res = window.NoahvelleAPI && typeof window.NoahvelleAPI.createOrder === 'function'
+              ? await window.NoahvelleAPI.createOrder(orderData)
+              : null;
+
+            if (res && res.status === 'success' && res.order) {
+              const orderNumber = res.order.order_number;
+              const apiBase = (window.NoahvelleAPI && window.NoahvelleAPI.BASE_URL) || '../backend/api/';
+
+              // Initiate selected payment gateway (Mintpay / Koko / PayHere)
+              const gwRes = await fetch(`${apiBase}payment_gateway.php?action=initiate`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                  order_number: orderNumber,
+                  payment_method: selectedMethod
+                })
+              });
+              const gw = await gwRes.json();
+
+              if (gw && gw.status === 'success') {
+                if (gw.mode === 'redirect' && gw.redirect_url) {
+                  // Mintpay Web Gateway Redirect
+                  if (window.clearCart) window.clearCart();
+                  window.location.href = gw.redirect_url;
+                  return;
+                }
+                if (gw.mode === 'form_post' && gw.action_url && gw.fields) {
+                  // Koko Signed POST Form Auto-Submit
+                  if (window.clearCart) window.clearCart();
+                  const form = document.createElement('form');
+                  form.method = 'POST';
+                  form.action = gw.action_url;
+                  Object.entries(gw.fields).forEach(([k, v]) => {
+                    const inp = document.createElement('input');
+                    inp.type = 'hidden';
+                    inp.name = k;
+                    inp.value = v;
+                    form.appendChild(inp);
+                  });
+                  document.body.appendChild(form);
+                  form.submit();
+                  return;
+                }
+
+                // Direct confirmation (PayHere placeholder until live keys)
+                if (window.clearCart) window.clearCart();
+                document.getElementById('checkout-main').style.display = 'none';
+                const sv = document.getElementById('ck-success-view');
+                if (sv) sv.style.display = 'block';
+                const numEl = document.getElementById('ck-confirmed-num');
+                const methEl = document.getElementById('ck-confirmed-method');
+                if (numEl) numEl.textContent = orderNumber;
+                if (methEl) methEl.textContent = methodLabels[selectedMethod] || selectedMethod;
+                if (window.showToast) window.showToast(`Order ${orderNumber} confirmed!`, 'success');
+                return;
+              } else {
+                if (window.showToast) window.showToast((gw && gw.message) || 'Could not connect to payment gateway.', 'error');
+              }
+            } else {
+              if (window.showToast) window.showToast((res && res.message) || 'Could not place order. Please check your details.', 'error');
+            }
+          } catch (err) {
+            if (window.showToast) window.showToast('Checkout error. Please try again.', 'error');
+          } finally {
+            if (payBtn) {
+              payBtn.disabled = false;
+              payBtn.textContent = 'Pay now';
+            }
+          }
+        });
+      });
+    })();
+  </script>
+
+</body>
+</html>

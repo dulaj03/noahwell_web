@@ -9,6 +9,7 @@ session_start();
 
 require_once __DIR__ . '/../config/Database.php';
 require_once __DIR__ . '/../helpers/response.php';
+require_once __DIR__ . '/../helpers/store_settings.php';
 
 handle_cors_preflight();
 
@@ -28,7 +29,11 @@ try {
         $shippingAddress = trim($input['address'] ?? ($input['shipping_address'] ?? ''));
         $city = trim($input['city'] ?? 'Colombo');
         $postalCode = trim($input['postal_code'] ?? '');
-        $paymentMethod = $input['payment_method'] ?? 'cod'; // 'cod', 'card', 'bank_transfer'
+        $paymentMethod = trim((string) ($input['payment_method'] ?? 'payhere')); // 'koko', 'mintpay', 'payhere'
+        $allowedMethods = ['koko', 'mintpay', 'payhere'];
+        if (!in_array($paymentMethod, $allowedMethods, true)) {
+            $paymentMethod = 'payhere';
+        }
         $items = $input['items'] ?? [];
         $notes = trim($input['notes'] ?? '');
         $userId = isset($_SESSION['web_user']) ? (int) $_SESSION['web_user']['id'] : null;
@@ -41,7 +46,11 @@ try {
             send_json_response(['status' => 'error', 'message' => 'Your bag is empty.'], 400);
         }
 
-        // Validate items and calculate totals using real POS prices
+        // Preload active offers so order prices match storefront offer prices
+        $itemIds = array_values(array_filter(array_map(fn($it) => (int) ($it['id'] ?? ($it['product_id'] ?? 0)), $items), fn($id) => $id > 0));
+        $offerMap = !empty($itemIds) ? get_active_product_offers_map($webDb, $itemIds) : [];
+
+        // Validate items and calculate totals using real POS prices (with active offers)
         $subtotal = 0.00;
         $validatedItems = [];
 
@@ -60,7 +69,8 @@ try {
                 send_json_response(['status' => 'error', 'message' => "Item '{$item['name']}' is no longer available."], 400);
             }
 
-            $unitPrice = (float) $product['price'];
+            $pricing = apply_offer_to_product_price((float) $product['price'], $offerMap[$productId] ?? null);
+            $unitPrice = (float) $pricing['price'];
             $lineTotal = $unitPrice * $qty;
             $subtotal += $lineTotal;
 
@@ -83,8 +93,13 @@ try {
             ];
         }
 
-        // Calculate delivery fee
-        $shippingFee = ($subtotal >= FREE_SHIPPING_THRESHOLD) ? 0.00 : SHIPPING_FEE_FLAT;
+        // Calculate delivery fee using live DB shipping rules (by total item count & delivery type)
+        $deliveryType = ($input['delivery_type'] ?? 'ship') === 'pickup' ? 'pickup' : 'ship';
+        $totalItemCount = 0;
+        foreach ($validatedItems as $vi) {
+            $totalItemCount += (int) $vi['quantity'];
+        }
+        $shippingFee = calculate_shipping_fee($webDb, $totalItemCount, $deliveryType);
         $totalAmount = $subtotal + $shippingFee;
 
         // Generate luxury order number: NV-YYYYMMDD-XXXX
@@ -187,10 +202,20 @@ try {
     // User's order list
     if (isset($_SESSION['web_user'])) {
         $userId = (int) $_SESSION['web_user']['id'];
-        $stmt = $webDb->prepare("SELECT id, order_number, total_amount, payment_method, payment_status, order_status, created_at 
+        $stmt = $webDb->prepare("SELECT id, order_number, subtotal, shipping_fee, total_amount, payment_method, payment_status, order_status, shipping_address, city, created_at 
                                  FROM orders WHERE user_id = ? ORDER BY created_at DESC");
         $stmt->execute([$userId]);
         $orders = $stmt->fetchAll();
+
+        if (!empty($orders)) {
+            $itemsStmt = $webDb->prepare("SELECT product_id, product_name, size, color, unit_price, quantity, subtotal 
+                                          FROM order_items WHERE order_id = ?");
+            foreach ($orders as &$ord) {
+                $itemsStmt->execute([$ord['id']]);
+                $ord['items'] = $itemsStmt->fetchAll();
+            }
+            unset($ord);
+        }
 
         send_json_response(['status' => 'success', 'data' => $orders]);
     }

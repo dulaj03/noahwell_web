@@ -123,13 +123,23 @@ try {
         case 'check':
         case 'me':
             if (isset($_SESSION['web_user'])) {
+                // If it's an admin account lingering in web_user, purge it (admins belong to panel.html)
+                if (isset($_SESSION['web_user']['role']) && $_SESSION['web_user']['role'] === 'admin') {
+                    unset($_SESSION['web_user']);
+                    send_json_response([
+                        'status' => 'success',
+                        'authenticated' => false,
+                        'user' => null
+                    ]);
+                }
+
                 // Fetch fresh data
-                $stmt = $webDb->prepare("SELECT id, first_name, last_name, email, phone, address, city, postal_code, role 
+                $stmt = $webDb->prepare("SELECT id, first_name, last_name, email, phone, address, city, postal_code, role, is_active 
                                          FROM web_users WHERE id = ? LIMIT 1");
                 $stmt->execute([$_SESSION['web_user']['id']]);
                 $fresh = $stmt->fetch();
 
-                if ($fresh) {
+                if ($fresh && $fresh['is_active'] && $fresh['role'] === 'customer') {
                     $userData = [
                         'id' => (int) $fresh['id'],
                         'first_name' => $fresh['first_name'],
@@ -140,7 +150,7 @@ try {
                         'address' => $fresh['address'] ?? '',
                         'city' => $fresh['city'] ?? '',
                         'postal_code' => $fresh['postal_code'] ?? '',
-                        'role' => $fresh['role']
+                        'role' => 'customer'
                     ];
                     $_SESSION['web_user'] = $userData;
                     send_json_response([
@@ -148,6 +158,8 @@ try {
                         'authenticated' => true,
                         'user' => $userData
                     ]);
+                } else {
+                    unset($_SESSION['web_user']);
                 }
             }
 
@@ -204,6 +216,65 @@ try {
                 'status' => 'success',
                 'message' => 'Profile updated successfully',
                 'user' => $_SESSION['web_user']
+            ]);
+            break;
+
+        // ----------------------------------------------------
+        // 6. CHANGE PASSWORD
+        // ----------------------------------------------------
+        case 'change_password':
+            if (!isset($_SESSION['web_user'])) {
+                send_json_response(['status' => 'error', 'message' => 'Authentication required'], 401);
+            }
+            $userId = (int) $_SESSION['web_user']['id'];
+            $currentPassword = $input['current_password'] ?? '';
+            $newPassword = $input['new_password'] ?? '';
+
+            if (empty($currentPassword) || empty($newPassword)) {
+                send_json_response(['status' => 'error', 'message' => 'Current password and new password are required'], 400);
+            }
+
+            if (strlen($newPassword) < 8) {
+                send_json_response(['status' => 'error', 'message' => 'New password must be at least 8 characters long'], 400);
+            }
+
+            $stmt = $webDb->prepare("SELECT password_hash FROM web_users WHERE id = ? LIMIT 1");
+            $stmt->execute([$userId]);
+            $row = $stmt->fetch();
+
+            if (!$row || !password_verify($currentPassword, $row['password_hash'])) {
+                send_json_response(['status' => 'error', 'message' => 'Current password is incorrect'], 401);
+            }
+
+            $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
+            $upd = $webDb->prepare("UPDATE web_users SET password_hash = ? WHERE id = ?");
+            $upd->execute([$newHash, $userId]);
+
+            send_json_response([
+                'status' => 'success',
+                'message' => 'Password updated successfully'
+            ]);
+            break;
+
+        // ----------------------------------------------------
+        // 7. DELETE ACCOUNT
+        // ----------------------------------------------------
+        case 'delete_account':
+            if (!isset($_SESSION['web_user'])) {
+                send_json_response(['status' => 'error', 'message' => 'Authentication required'], 401);
+            }
+            $userId = (int) $_SESSION['web_user']['id'];
+            $delStmt = $webDb->prepare("DELETE FROM web_users WHERE id = ?");
+            $delStmt->execute([$userId]);
+
+            unset($_SESSION['web_user']);
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_destroy();
+            }
+
+            send_json_response([
+                'status' => 'success',
+                'message' => 'Your account has been deleted'
             ]);
             break;
 

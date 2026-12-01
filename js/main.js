@@ -419,7 +419,7 @@
     content.innerHTML = `
       <div class="qv-grid">
         <div class="qv-gallery">
-          <img src="${product.image}" alt="${product.name}" class="qv-main-img" id="qv-main-img" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80';" />
+          <img src="${product.image}" alt="${product.name}" class="qv-main-img" id="qv-main-img" onerror="this.onerror=null; this.src='../backend/api/image.php?fallback=1';" />
         </div>
         <div class="qv-details">
           <span class="qv-category">${product.subcategory || product.category}</span>
@@ -593,129 +593,120 @@
   });
 
   /* ─────────────────────────────────────────────
-     10. Subtle Luxury Holiday Snowfall
+     10. Seasonal Effect: Snowfall (driven by site_settings API)
   ───────────────────────────────────────────── */
-  function initFestiveSnowfall() {
-    const SNOW_KEY = 'noahvelle_snow_enabled';
-    let isSnowEnabled = localStorage.getItem(SNOW_KEY) !== 'false';
-
-    let canvas = document.getElementById('festive-snow-canvas');
-    if (!canvas) {
-      canvas = document.createElement('canvas');
-      canvas.id = 'festive-snow-canvas';
-      canvas.className = 'festive-snow-canvas';
-      canvas.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(canvas);
+  async function initSeasonalEffect() {
+    try {
+      const apiBase = (window.NoahvelleAPI && window.NoahvelleAPI.BASE_URL) || 'backend/api/';
+      const res = await fetch(`${apiBase}settings.php`, { credentials: 'same-origin' });
+      if (!res.ok) return;
+      const json = await res.json();
+      const s = (json && json.status === 'success' && json.data) ? json.data : {};
+      window.__noahvelleSeasonal = {
+        effect: s.seasonal_effect || 'none',
+        snow: Boolean(s.seasonal_snow),
+        bannerText: s.seasonal_banner_text || ''
+      };
+    } catch (_) {
+      window.__noahvelleSeasonal = { effect: 'none', snow: false, bannerText: '' };
     }
 
-    const ctx = canvas.getContext('2d');
+    // Re-render header & footer so seasonal banner/hat/snow reflect fetched settings.
+    // NOTE: components.js uses outerHTML so the placeholder elements are gone;
+    // we target the actual injected <header> and <footer> elements.
+    // renderHeader() may output: [banner-div] + <header>, so we wrap in a container.
+    if (window.renderHeader) {
+      const existingHeader = document.querySelector('header.header');
+      if (existingHeader) {
+        // Also remove any holiday banner that was (or wasn't) rendered before it
+        const prevBanner = document.getElementById('holiday-banner');
+        if (prevBanner) prevBanner.remove();
+
+        const tmp = document.createElement('div');
+        tmp.innerHTML = window.renderHeader();
+        // Insert all rendered nodes (banner + header) before the existing header, then remove it
+        while (tmp.firstChild) {
+          existingHeader.before(tmp.firstChild);
+        }
+        existingHeader.remove();
+
+        if (typeof window.initMobileNav === 'function') window.initMobileNav();
+        if (typeof window.updateNavbarAuthUI === 'function') window.updateNavbarAuthUI();
+        if (typeof window.refreshCountBadges === 'function') window.refreshCountBadges();
+        if (typeof window.updateCartBadge === 'function') window.updateCartBadge();
+        if (typeof window.updateWishlistBadge === 'function') window.updateWishlistBadge();
+        if (typeof window.initActiveNav === 'function') window.initActiveNav();
+      }
+    }
+    if (window.renderFooter) {
+      const existingFooter = document.querySelector('footer.footer');
+      if (existingFooter) {
+        const tmp2 = document.createElement('div');
+        tmp2.innerHTML = window.renderFooter();
+        while (tmp2.firstChild) {
+          existingFooter.before(tmp2.firstChild);
+        }
+        existingFooter.remove();
+      }
+    }
+
+    // Apply snow canvas if enabled
+    if (!window.__noahvelleSeasonal.snow) return;
+
+    const ctx_canvas = document.createElement('canvas');
+    ctx_canvas.id = 'festive-snow-canvas';
+    ctx_canvas.className = 'festive-snow-canvas';
+    ctx_canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(ctx_canvas);
+
+    const ctx = ctx_canvas.getContext('2d');
     if (!ctx) return;
 
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
-
+    let width = (ctx_canvas.width = window.innerWidth);
+    let height = (ctx_canvas.height = window.innerHeight);
     window.addEventListener('resize', () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      width = ctx_canvas.width = window.innerWidth;
+      height = ctx_canvas.height = window.innerHeight;
     }, { passive: true });
 
-    // 42 delicate luxury snowflakes
     const FLAKE_COUNT = Math.min(45, Math.max(20, Math.floor(window.innerWidth / 26)));
-    const flakes = [];
-
-    for (let i = 0; i < FLAKE_COUNT; i++) {
-      flakes.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        radius: Math.random() * 2.2 + 1.0,
-        density: Math.random() * FLAKE_COUNT,
-        speedY: Math.random() * 0.75 + 0.35,
-        speedX: Math.random() * 0.4 - 0.2,
-        opacity: Math.random() * 0.45 + 0.25,
-        isGold: Math.random() > 0.82
-      });
-    }
+    const flakes = Array.from({ length: FLAKE_COUNT }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      radius: Math.random() * 2.2 + 1.0,
+      density: Math.random() * FLAKE_COUNT,
+      speedY: Math.random() * 0.75 + 0.35,
+      speedX: Math.random() * 0.4 - 0.2,
+      opacity: Math.random() * 0.45 + 0.25,
+      isGold: Math.random() > 0.82
+    }));
 
     let angle = 0;
     let animId = null;
 
     function renderSnow() {
-      if (!isSnowEnabled) {
-        ctx.clearRect(0, 0, width, height);
-        return;
-      }
-
       ctx.clearRect(0, 0, width, height);
       angle += 0.008;
-
-      for (let i = 0; i < flakes.length; i++) {
-        const f = flakes[i];
+      for (const f of flakes) {
         f.y += f.speedY;
         f.x += Math.sin(angle + f.density) * 0.5 + f.speedX;
-
-        // Wrap around
-        if (f.y > height) {
-          f.y = -8;
-          f.x = Math.random() * width;
-        }
+        if (f.y > height) { f.y = -8; f.x = Math.random() * width; }
         if (f.x > width + 8) f.x = -8;
         if (f.x < -8) f.x = width + 8;
-
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
         ctx.fillStyle = f.isGold
-          ? `rgba(224, 197, 148, ${f.opacity * 0.85})`
-          : `rgba(255, 255, 255, ${f.opacity})`;
+          ? `rgba(224,197,148,${f.opacity * 0.85})`
+          : `rgba(255,255,255,${f.opacity})`;
         ctx.fill();
       }
-
       animId = requestAnimationFrame(renderSnow);
     }
 
-    if (isSnowEnabled) {
-      animId = requestAnimationFrame(renderSnow);
-    }
-
-    // Toggle button sync & handler
-    function syncToggleBtn() {
-      const toggleBtn = document.getElementById('festive-snow-toggle') || document.querySelector('.festive-snow-toggle');
-      if (toggleBtn) {
-        toggleBtn.classList.toggle('active', isSnowEnabled);
-        toggleBtn.setAttribute('aria-pressed', String(isSnowEnabled));
-        const textSpan = toggleBtn.querySelector('.snow-toggle-text');
-        if (textSpan) {
-          textSpan.textContent = isSnowEnabled ? 'Holiday Snow: On' : 'Holiday Snow: Off';
-        }
-      }
-    }
-    syncToggleBtn();
-
-    document.addEventListener('click', (e) => {
-      const toggleBtn = e.target.closest('#festive-snow-toggle, .festive-snow-toggle');
-      if (!toggleBtn) return;
-      e.preventDefault();
-
-      isSnowEnabled = !isSnowEnabled;
-      localStorage.setItem(SNOW_KEY, String(isSnowEnabled));
-      syncToggleBtn();
-
-      if (isSnowEnabled) {
-        cancelAnimationFrame(animId);
-        animId = requestAnimationFrame(renderSnow);
-        if (window.showToast) window.showToast('Holiday snowfall enabled', 'info');
-      } else {
-        cancelAnimationFrame(animId);
-        ctx.clearRect(0, 0, width, height);
-        if (window.showToast) window.showToast('Holiday snowfall paused', 'info');
-      }
-    });
-
+    animId = requestAnimationFrame(renderSnow);
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        cancelAnimationFrame(animId);
-      } else if (isSnowEnabled) {
-        animId = requestAnimationFrame(renderSnow);
-      }
+      if (document.hidden) cancelAnimationFrame(animId);
+      else animId = requestAnimationFrame(renderSnow);
     });
   }
 
@@ -730,6 +721,6 @@
     initScrollReveal();
     initActiveNav();
     initSearchOverlay();
-    initFestiveSnowfall();
+    initSeasonalEffect();
   });
 })();

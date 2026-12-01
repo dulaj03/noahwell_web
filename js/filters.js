@@ -13,7 +13,6 @@
     let activeCategory = 'all';
     let selectedCategories = [];
     let selectedSizes = [];
-    let selectedColors = [];
     let maxPrice = 10000;
     let inStockOnly = false;
     let minRating = 0;
@@ -32,59 +31,137 @@
       activeCategory = 'sale';
     }
 
-    // Set active tab
-    const tabBtns = document.querySelectorAll('.category-tabs .tab-btn');
-    tabBtns.forEach(btn => {
-      const filter = btn.getAttribute('data-filter');
-      if (filter === activeCategory) {
-        tabBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-      }
-      btn.addEventListener('click', function () {
-        tabBtns.forEach(b => b.classList.remove('active'));
-        this.classList.add('active');
-        activeCategory = this.getAttribute('data-filter');
-        selectedCategories = []; // reset sidebar category override
-        uncheckSidebarCategories();
-        visibleCount = 12;
-        applyFilters();
-      });
-    });
-
     function uncheckSidebarCategories() {
       document.querySelectorAll('.filter-section[data-section="category"] input[type="checkbox"]').forEach(cb => {
         cb.checked = false;
       });
     }
 
-    // Bind sidebar categories
-    document.querySelectorAll('.filter-section[data-section="category"] input[type="checkbox"]').forEach(cb => {
-      cb.addEventListener('change', () => {
-        selectedCategories = Array.from(
-          document.querySelectorAll('.filter-section[data-section="category"] input[type="checkbox"]:checked')
-        ).map(el => el.value.toLowerCase());
-        visibleCount = 12;
-        applyFilters();
+    function bindCategoryTabs() {
+      const tabBtns = document.querySelectorAll('.category-tabs .tab-btn');
+      tabBtns.forEach(btn => {
+        const filter = (btn.getAttribute('data-filter') || '').toLowerCase();
+        if (filter === activeCategory && selectedCategories.length === 0) {
+          tabBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        }
+        if (btn.dataset.bound === '1') return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.category-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          activeCategory = (this.getAttribute('data-filter') || 'all').toLowerCase();
+          selectedCategories = []; // reset sidebar category override
+          uncheckSidebarCategories();
+          visibleCount = 12;
+          applyFilters();
+        });
       });
-    });
+    }
+
+    function bindSidebarCategories() {
+      document.querySelectorAll('.filter-section[data-section="category"] input[type="checkbox"]').forEach(cb => {
+        if (cb.dataset.bound === '1') return;
+        cb.dataset.bound = '1';
+        cb.addEventListener('change', () => {
+          selectedCategories = Array.from(
+            document.querySelectorAll('.filter-section[data-section="category"] input[type="checkbox"]:checked')
+          ).map(el => ({
+            slug: (el.value || '').toLowerCase(),
+            id: Number(el.getAttribute('data-cat-id')) || 0
+          }));
+          // Sync top category tabs
+          document.querySelectorAll('.category-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+          if (selectedCategories.length === 0) {
+            const allTab = document.querySelector('.category-tabs .tab-btn[data-filter="all"]');
+            if (allTab) allTab.classList.add('active');
+            activeCategory = 'all';
+          }
+          visibleCount = 12;
+          applyFilters();
+        });
+      });
+    }
+
+    // Bind initial tabs & any static sidebar categories
+    bindCategoryTabs();
+    bindSidebarCategories();
+
+    // Load live categories from DB (Admin Panel Categories)
+    async function loadDynamicCategories() {
+      const catContainer = document.getElementById('category-filter-options');
+      const tabsContainer = document.getElementById('category-tabs') || document.querySelector('.category-tabs');
+      if (!catContainer && !tabsContainer) return;
+
+      try {
+        let res = null;
+        if (window.NoahvelleAPI && typeof window.NoahvelleAPI.getCategories === 'function') {
+          res = await window.NoahvelleAPI.getCategories();
+        } else {
+          const r = await fetch('../backend/api/categories.php');
+          res = await r.json();
+        }
+
+        if (!res || res.status !== 'success' || !Array.isArray(res.data)) return;
+        const categories = res.data;
+
+        if (catContainer) {
+          if (categories.length === 0) {
+            catContainer.innerHTML = '<span style="color:#756d63;font-size:0.85rem;">No categories found</span>';
+          } else {
+            catContainer.innerHTML = categories.map(cat => {
+              const slug = String(cat.slug || '').toLowerCase();
+              const isChecked = activeCategory === slug || activeCategory === String(cat.id);
+              return `
+                <label class="filter-checkbox">
+                  <input type="checkbox" value="${slug.replace(/"/g, '&quot;')}" data-cat-id="${cat.id}" ${isChecked ? 'checked' : ''} />
+                  <span>${String(cat.name || '').replace(/</g, '&lt;')}</span>
+                </label>
+              `;
+            }).join('');
+            bindSidebarCategories();
+            if (activeCategory && activeCategory !== 'all' && activeCategory !== 'sale') {
+              const checked = Array.from(catContainer.querySelectorAll('input[type="checkbox"]:checked'));
+              if (checked.length > 0) {
+                selectedCategories = checked.map(el => ({
+                  slug: (el.value || '').toLowerCase(),
+                  id: Number(el.getAttribute('data-cat-id')) || 0
+                }));
+              }
+            }
+          }
+        }
+
+        if (tabsContainer) {
+          const staticTabs = `
+            <button class="tab-btn ${activeCategory === 'all' ? 'active' : ''}" data-filter="all">All</button>
+            <button class="tab-btn ${activeCategory === 'sale' ? 'active' : ''}" data-filter="sale">Offers</button>
+          `;
+          const dynamicTabs = categories.map(cat => {
+            const slug = String(cat.slug || '').toLowerCase();
+            const isAct = activeCategory === slug || activeCategory === String(cat.id);
+            return `<button class="tab-btn ${isAct ? 'active' : ''}" data-filter="${slug.replace(/"/g, '&quot;')}" data-cat-id="${cat.id}">${String(cat.name || '').replace(/</g, '&lt;')}</button>`;
+          }).join('');
+          tabsContainer.innerHTML = staticTabs + dynamicTabs;
+          bindCategoryTabs();
+        }
+
+        applyFilters();
+      } catch (err) {
+        if (catContainer) {
+          catContainer.innerHTML = '<span style="color:#756d63;font-size:0.85rem;">Unable to load categories</span>';
+        }
+      }
+    }
+
+    loadDynamicCategories();
 
     // Bind sizes
     document.querySelectorAll('.size-grid input[type="checkbox"], .filter-section[data-section="size"] input[type="checkbox"]').forEach(cb => {
       cb.addEventListener('change', () => {
         selectedSizes = Array.from(
           document.querySelectorAll('.filter-section[data-section="size"] input[type="checkbox"]:checked')
-        ).map(el => el.value.toUpperCase());
-        visibleCount = 12;
-        applyFilters();
-      });
-    });
-
-    // Bind colors
-    document.querySelectorAll('.color-swatches input[type="checkbox"], .filter-section[data-section="color"] input[type="checkbox"]').forEach(cb => {
-      cb.addEventListener('change', () => {
-        selectedColors = Array.from(
-          document.querySelectorAll('.filter-section[data-section="color"] input[type="checkbox"]:checked')
-        ).map(el => el.value.toLowerCase());
+        ).map(el => el.value.toUpperCase()); // e.g. "UK 6", "UK 8" …
         visibleCount = 12;
         applyFilters();
       });
@@ -158,19 +235,18 @@
       activeCategory = 'all';
       selectedCategories = [];
       selectedSizes = [];
-      selectedColors = [];
       maxPrice = 10000;
       inStockOnly = false;
       minRating = 0;
       sortOrder = 'featured';
       visibleCount = 12;
 
-      tabBtns.forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.category-tabs .tab-btn').forEach(b => b.classList.remove('active'));
       const allTab = document.querySelector('.tab-btn[data-filter="all"]');
       if (allTab) allTab.classList.add('active');
 
-      document.querySelectorAll('.shop-sidebar input[type="checkbox"]').forEach(cb => {
-        cb.checked = false;
+      document.querySelectorAll('.shop-sidebar input[type="checkbox"], .shop-sidebar input[type="radio"]').forEach(inp => {
+        inp.checked = false;
       });
 
       if (priceRange) {
@@ -248,59 +324,51 @@
     function applyFilters() {
       let filtered = [...window.PRODUCTS];
 
-      // 1. Category filter
+      // 1. Category filter (matches DB categoryId, slug, subcategory name, or tags)
       if (selectedCategories.length > 0) {
         filtered = filtered.filter(p => {
-          return selectedCategories.some(c => 
-            p.category.toLowerCase() === c || 
-            (Array.isArray(p.tags) && p.tags.includes(c))
-          );
+          const pCat = (p.category || '').toLowerCase();
+          const pSub = (p.subcategory || '').toLowerCase();
+          const pId = Number(p.categoryId) || 0;
+          return selectedCategories.some(sel => {
+            const slug = typeof sel === 'string' ? sel : (sel.slug || '');
+            const catId = typeof sel === 'object' ? (sel.id || 0) : 0;
+            return (catId > 0 && pId === catId) ||
+              pCat === slug ||
+              pSub === slug ||
+              (Array.isArray(p.tags) && p.tags.includes(slug));
+          });
         });
       } else if (activeCategory && activeCategory !== 'all') {
         if (activeCategory === 'new-arrivals' || activeCategory === 'new') {
           filtered = filtered.filter(p => p.isNew);
         } else if (activeCategory === 'sale' || activeCategory === 'offers') {
           filtered = filtered.filter(p => p.isOnSale);
-        } else if (activeCategory === 'women') {
-          // All women's fashion
         } else {
-          filtered = filtered.filter(p => p.category.toLowerCase() === activeCategory || (Array.isArray(p.tags) && p.tags.includes(activeCategory)));
+          const activeTabEl = document.querySelector(`.category-tabs .tab-btn[data-filter="${activeCategory}"]`);
+          const activeCatId = activeTabEl ? (Number(activeTabEl.getAttribute('data-cat-id')) || 0) : 0;
+          filtered = filtered.filter(p => {
+            const pCat = (p.category || '').toLowerCase();
+            const pSub = (p.subcategory || '').toLowerCase();
+            const pId = Number(p.categoryId) || 0;
+            return (activeCatId > 0 && pId === activeCatId) ||
+              String(pId) === activeCategory ||
+              pCat === activeCategory ||
+              pSub === activeCategory ||
+              (Array.isArray(p.tags) && p.tags.includes(activeCategory));
+          });
         }
       }
 
-      // 2. Sizes (maps XS->UK 6, S->UK 8, M->UK 10, L->UK 12, XL->UK 14)
+      // 2. Sizes — direct UK size match against DB variation sizes (e.g. "UK 8", "UK 10")
       if (selectedSizes.length > 0) {
-        const sizeEquiv = {
-          'XS': ['XS', 'UK 6', '6'],
-          'S': ['S', 'UK 8', '8'],
-          'M': ['M', 'UK 10', '10'],
-          'L': ['L', 'UK 12', '12'],
-          'XL': ['XL', 'UK 14', '14'],
-          'XXL': ['XXL', 'UK 16', '16']
-        };
-        const expandedSelected = new Set();
-        selectedSizes.forEach(s => {
-          const up = s.toUpperCase();
-          expandedSelected.add(up);
-          if (sizeEquiv[up]) {
-            sizeEquiv[up].forEach(eq => expandedSelected.add(eq.toUpperCase()));
-          }
-        });
         filtered = filtered.filter(p => {
-          if (!p.sizes) return false;
-          return p.sizes.some(s => expandedSelected.has(s.toUpperCase()));
+          if (!p.sizes || !p.sizes.length) return false;
+          return p.sizes.some(s => selectedSizes.includes(s.toUpperCase()));
         });
       }
 
-      // 3. Colors
-      if (selectedColors.length > 0) {
-        filtered = filtered.filter(p => {
-          if (!p.colors) return false;
-          return p.colors.some(c => selectedColors.some(sc => c.toLowerCase().includes(sc)));
-        });
-      }
-
-      // 4. Price
+      // 3. Price
       filtered = filtered.filter(p => p.price <= maxPrice);
 
       // 5. In Stock
@@ -331,7 +399,11 @@
           break;
         case 'featured':
         default:
-          filtered.sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0) || a.id - b.id);
+          filtered.sort((a, b) =>
+            (b.isOnSale || b.offerBadge ? 1 : 0) - (a.isOnSale || a.offerBadge ? 1 : 0) ||
+            (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0) ||
+            b.id - a.id
+          );
           break;
       }
 

@@ -14,6 +14,7 @@
 
   const ROOT_PATH = isInsidePages ? '../' : './';
   const PAGES_PATH = isInsidePages ? './' : './pages/';
+  const LOGO_SRC = `${ROOT_PATH}assets/logo.PNG`;
 
   const LINKS = {
     home: `${ROOT_PATH}index.html`,
@@ -27,6 +28,115 @@
     product: `${PAGES_PATH}product.html`,
     privacy: `${PAGES_PATH}privacy-policy.html`
   };
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[s]));
+  }
+
+  function getSignedInUser() {
+    try {
+      if (localStorage.getItem('noahvelle_session') !== 'true') return null;
+      const raw = localStorage.getItem('noahvelle_user');
+      if (!raw) return null;
+      const u = JSON.parse(raw);
+      // Admin accounts belong strictly to panel.html; never treat admin credentials as customer session
+      if (u && (u.role === 'admin' || u.isAdmin || u.role !== 'customer' && !u.id)) {
+        localStorage.removeItem('noahvelle_session');
+        localStorage.removeItem('noahvelle_user');
+        return null;
+      }
+      return (u && u.email) ? u : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  window.handleGlobalLogout = async function (e) {
+    if (e) e.preventDefault();
+    try {
+      if (window.NoahvelleAPI && typeof window.NoahvelleAPI.logout === 'function') {
+        await window.NoahvelleAPI.logout();
+      }
+    } catch (err) {
+      // Ignore network errors on logout
+    }
+    localStorage.removeItem('noahvelle_session');
+    localStorage.removeItem('noahvelle_user');
+    localStorage.removeItem('noahvelle_cart');
+    localStorage.removeItem('noahvelle_promo');
+    localStorage.removeItem('noahvelle_wishlist');
+    sessionStorage.removeItem('noahvelle_just_registered');
+    if (typeof window.updateNavbarAuthUI === 'function') {
+      window.updateNavbarAuthUI();
+    }
+    if (typeof window.updateCartBadge === 'function') window.updateCartBadge();
+    if (typeof window.updateWishlistBadge === 'function') window.updateWishlistBadge();
+    if (typeof window.syncWishlistButtons === 'function') window.syncWishlistButtons();
+    if (typeof window.renderAllWishlists === 'function') window.renderAllWishlists();
+    if (typeof window.renderCartPage === 'function') window.renderCartPage();
+    if (typeof window.showToast === 'function') {
+      window.showToast('You have been signed out.', 'info');
+    }
+    setTimeout(() => {
+      window.location.href = LINKS.login;
+    }, 450);
+  };
+
+  function renderAccountItemInner(user) {
+    if (user) {
+      const firstName = escapeHtml(user.firstName || user.first_name || 'Account');
+      const fullName = escapeHtml(
+        `${user.firstName || user.first_name || ''} ${user.lastName || user.last_name || ''}`.trim() || 'NOAHVELLE Member'
+      );
+      const email = escapeHtml(user.email || '');
+      return `
+        <a href="${LINKS.account}" class="icon-btn" aria-label="My Account (${firstName})" title="My Account">
+          ${ICONS.account}
+        </a>
+        <a href="${LINKS.account}" class="nav-auth-text nav-auth-user" title="My Account">${firstName.toUpperCase()}</a>
+        <div class="nav-account-dropdown">
+          <span class="account-dropdown-tag">NOAHVELLE MEMBER</span>
+          <h4 class="account-dropdown-title">${fullName}</h4>
+          <p class="account-dropdown-desc">${email}</p>
+          <div class="account-dropdown-divider"></div>
+          <ul class="account-dropdown-links">
+            <li><a href="${LINKS.account}">My Account Dashboard</a></li>
+            <li><a href="${LINKS.account}#orders">Orders &amp; Tracking</a></li>
+            <li><a href="${LINKS.wishlist}">Saved Wishlist</a></li>
+            <li><a href="${LINKS.account}#profile">Profile &amp; Addresses</a></li>
+          </ul>
+          <div class="account-dropdown-divider"></div>
+          <div class="account-dropdown-btns">
+            <button type="button" class="btn btn-outline btn-sm btn-full nav-logout-btn" onclick="window.handleGlobalLogout(event)">SIGN OUT</button>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <a href="${LINKS.account}" class="icon-btn" aria-label="My Account" title="My Account">
+        ${ICONS.account}
+      </a>
+      <a href="${LINKS.login}" class="nav-auth-text" title="Sign In or Register">SIGN IN</a>
+      <div class="nav-account-dropdown">
+        <span class="account-dropdown-tag">NOAHVELLE CLIENT SERVICES</span>
+        <h4 class="account-dropdown-title">WELCOME</h4>
+        <p class="account-dropdown-desc">Sign in to access your personal wardrobe, order tracking, and bespoke edits.</p>
+        <div class="account-dropdown-btns">
+          <a href="${LINKS.login}" class="btn btn-primary btn-sm btn-full account-dropdown-signin">SIGN IN</a>
+          <a href="${LINKS.login}?tab=signup" class="account-dropdown-register">New to NOAHVELLE? <strong>Create an Account</strong></a>
+        </div>
+        <div class="account-dropdown-divider"></div>
+        <ul class="account-dropdown-links">
+          <li><a href="${LINKS.account}">My Account Dashboard</a></li>
+          <li><a href="${LINKS.account}#orders">Orders &amp; Tracking</a></li>
+          <li><a href="${LINKS.wishlist}">Saved Wishlist</a></li>
+        </ul>
+      </div>
+    `;
+  }
 
   /* ─────────────────────────────────────────────
      SVG Icons (inline, 24×24, stroke-based)
@@ -71,8 +181,10 @@
   };
 
   /* ─────────────────────────────────────────────
-     Festive Santa Hat SVG (Tilted over 'LE')
+     Seasonal effect state (loaded from API once)
   ───────────────────────────────────────────── */
+  window.__noahvelleSeasonal = window.__noahvelleSeasonal || { effect: 'none', snow: false, bannerText: '' };
+
   const SANTA_HAT_SVG = `<span class="santa-hat-icon" aria-hidden="true" title="Holiday Season at NOAHVELLE">
     <svg class="santa-hat-svg" viewBox="0 0 54 44" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -85,18 +197,14 @@
           <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="rgba(0,0,0,0.25)"/>
         </filter>
       </defs>
-      <!-- Velvet Red Cap curved towards right -->
       <path d="M10 29 C12 17, 22 6, 35 7 C39 7, 45 13, 47 21 C48 25, 45 28, 41 27 C35 25, 27 25, 10 29 Z" fill="url(#hatRed)" filter="url(#hatShadow)"/>
-      <!-- Soft inner velvet crease -->
       <path d="M26 13 C32 11, 38 15, 44 22 C40 24, 34 21, 26 13 Z" fill="#5F090D" opacity="0.4"/>
-      <!-- Fluffy white fur trim base spanning across the letters -->
       <rect x="6" y="26" width="31" height="8" rx="4" fill="#FDFBF7" filter="url(#hatShadow)"/>
       <circle cx="10" cy="30" r="3.2" fill="#FFFFFF"/>
       <circle cx="16" cy="30" r="3.4" fill="#FFFFFF"/>
       <circle cx="21.5" cy="30" r="3.4" fill="#FFFFFF"/>
       <circle cx="27" cy="30" r="3.4" fill="#FFFFFF"/>
       <circle cx="32.5" cy="30" r="3.2" fill="#FFFFFF"/>
-      <!-- Pom-pom at tipped corner -->
       <circle cx="46" cy="23.5" r="5.2" fill="#FDFBF7" filter="url(#hatShadow)"/>
       <circle cx="46" cy="23.5" r="4.2" fill="#FFFFFF"/>
     </svg>
@@ -106,24 +214,25 @@
      renderHeader()
   ───────────────────────────────────────────── */
   window.renderHeader = function () {
-    return `
-<!-- Luxury Holiday Announcement Ribbon -->
+    const signedInUser = getSignedInUser();
+    const mobileAuthItem = signedInUser
+      ? `<li id="mobile-auth-nav-item"><a href="#" onclick="window.handleGlobalLogout(event)">Sign Out (${escapeHtml(signedInUser.firstName || signedInUser.first_name || 'Account')})</a></li>`
+      : `<li id="mobile-auth-nav-item"><a href="${LINKS.login}">Sign In / Register</a></li>`;
+
+    const s = window.__noahvelleSeasonal;
+    const bannerText = s.bannerText || 'COMPLIMENTARY SIGNATURE PACKAGING ON ALL ORDERS &bull; TIMELESS ATELIER PIECES';
+    const bannerHtml = s.effect !== 'none' ? `
 <div class="holiday-banner" id="holiday-banner">
   <div class="holiday-banner-inner">
-    <span class="holiday-sparkle" aria-hidden="true">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
-      </svg>
-    </span>
-    <span class="holiday-text">THE HOLIDAY EDIT &bull; COMPLIMENTARY SIGNATURE GIFT PACKAGING &amp; EXPRESS DELIVERY &bull; CODE: <strong>NOEL</strong></span>
-    <span class="holiday-sparkle" aria-hidden="true">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
-      </svg>
-    </span>
+    <span class="holiday-sparkle" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg></span>
+    <span class="holiday-text">${bannerText}</span>
+    <span class="holiday-sparkle" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg></span>
   </div>
-</div>
+</div>` : '';
+    const isChristmas = s.effect === 'christmas';
 
+    return `
+${bannerHtml}
 <header class="header">
   <div class="container">
     <nav class="nav">
@@ -138,9 +247,12 @@
         </ul>
       </div>
 
-      <!-- Centre: Brand wordmark wearing Santa Hat on 'LE' -->
+      <!-- Centre: Brand wordmark (seasonal hat applied when Christmas effect active) -->
       <div class="nav-logo">
-        <a href="${LINKS.home}">NOAHVEL<span class="logo-festive-wrap">LE${SANTA_HAT_SVG}</span></a>
+        <a href="${LINKS.home}" class="nav-logo-link">
+          <img src="${LOGO_SRC}" alt="NOAHVELLE Crest" class="nav-logo-img" />
+          <span class="nav-logo-text">NOAHVEL<span class="logo-festive-wrap">LE${isChristmas ? SANTA_HAT_SVG : ''}</span></span>
+        </a>
       </div>
 
       <!-- Right: Utility icons -->
@@ -154,26 +266,8 @@
         </a>
 
         <!-- Account / Sign In with Luxury Desktop Dropdown -->
-        <div class="nav-account-item">
-          <a href="${LINKS.account}" class="icon-btn" aria-label="My Account" title="My Account">
-            ${ICONS.account}
-          </a>
-          <a href="${LINKS.login}" class="nav-auth-text" title="Sign In or Register">SIGN IN</a>
-          <div class="nav-account-dropdown">
-            <span class="account-dropdown-tag">NOAHVELLE CLIENT SERVICES</span>
-            <h4 class="account-dropdown-title">WELCOME</h4>
-            <p class="account-dropdown-desc">Sign in to access your personal wardrobe, order tracking, and bespoke edits.</p>
-            <div class="account-dropdown-btns">
-              <a href="${LINKS.login}" class="btn btn-primary btn-sm btn-full account-dropdown-signin">SIGN IN</a>
-              <a href="${LINKS.login}?tab=signup" class="account-dropdown-register">New to NOAHVELLE? <strong>Create an Account</strong></a>
-            </div>
-            <div class="account-dropdown-divider"></div>
-            <ul class="account-dropdown-links">
-              <li><a href="${LINKS.account}">My Account Dashboard</a></li>
-              <li><a href="${LINKS.account}#orders">Orders &amp; Tracking</a></li>
-              <li><a href="${LINKS.wishlist}">Saved Wishlist</a></li>
-            </ul>
-          </div>
+        <div class="nav-account-item" id="nav-account-item">
+          ${renderAccountItemInner(signedInUser)}
         </div>
 
         <a href="${LINKS.cart}" class="icon-btn cart-icon" aria-label="Shopping Bag" title="Shopping Bag">
@@ -196,7 +290,7 @@
 <!-- Mobile slide-out menu (placed outside <header> to avoid backdrop-filter viewport traps) -->
 <div class="mobile-menu" id="mobile-menu" role="dialog" aria-label="Navigation menu">
   <div class="mobile-menu-header">
-    <span class="mobile-menu-title">NOAHVEL<span class="logo-festive-wrap">LE${SANTA_HAT_SVG}</span> &bull; MENU</span>
+    <span class="mobile-menu-title">NOAHVEL<span class="logo-festive-wrap">LE${isChristmas ? SANTA_HAT_SVG : ''}</span> &bull; MENU</span>
     <button class="mobile-menu-close" id="mobile-menu-close" aria-label="Close menu" type="button">&times;</button>
   </div>
   <ul class="mobile-nav-links">
@@ -206,7 +300,7 @@
     <li><a href="${LINKS.about}">Our Story</a></li>
     <li><a href="${LINKS.wishlist}">My Wishlist</a></li>
     <li><a href="${LINKS.account}">My Account</a></li>
-    <li><a href="${LINKS.login}">Sign In / Register</a></li>
+    ${mobileAuthItem}
     <li><a href="${LINKS.privacy}">Privacy Policy</a></li>
   </ul>
   <div class="mobile-icons">
@@ -232,6 +326,8 @@
      renderFooter()
   ───────────────────────────────────────────── */
   window.renderFooter = function () {
+    const s = window.__noahvelleSeasonal || { effect: 'none', snow: false, bannerText: '' };
+    const isChristmas = s.effect === 'christmas';
     const year = new Date().getFullYear();
     return `
 <footer class="footer">
@@ -260,7 +356,10 @@
 
       <!-- Brand col -->
       <div class="footer-brand">
-        <a href="${LINKS.home}" class="footer-logo">NOAHVEL<span class="logo-festive-wrap">LE${SANTA_HAT_SVG}</span></a>
+        <a href="${LINKS.home}" class="footer-logo">
+          <img src="${LOGO_SRC}" alt="NOAHVELLE Crest" class="footer-logo-img" />
+          <span>NOAHVEL<span class="logo-festive-wrap">LE${isChristmas ? SANTA_HAT_SVG : ''}</span></span>
+        </a>
         <p>Refined silhouettes for the modern woman. Timeless craftsmanship, modern minimalism, and effortless elegance.</p>
         <div class="footer-social">
           <a href="https://instagram.com" aria-label="Instagram" target="_blank" rel="noopener">
@@ -318,32 +417,20 @@
 
     </div><!-- /footer-columns -->
 
+    <!-- Full-width brand wordmark -->
+    <div class="footer-wordmark" aria-hidden="true">
+      <span class="footer-wordmark-text">NOAHVELLE</span>
+    </div>
+
     <!-- Bottom bar -->
     <div class="footer-bottom">
-      <p>&copy; ${year} NOAHVELLE Atelier. All rights reserved. &bull; <span class="holiday-blessing">Season's Greetings &bull; Holiday 2026</span></p>
+      <p>&copy; NOAHVELLE. All rights reserved. Design and Developed by <a href="https://pandanlabs.net/" target="_blank" rel="noopener noreferrer" class="footer-credit-link">Pandan Labs</a>.</p>
       <div class="footer-bottom-links">
         <a href="${LINKS.privacy}">Privacy Policy</a>
         <a href="${LINKS.privacy}">Terms of Service</a>
         <a href="${LINKS.about}">Sustainability</a>
       </div>
     </div>
-
-    <!-- Festive Snowfall Toggle -->
-    <button class="festive-snow-toggle active" id="festive-snow-toggle" aria-label="Toggle festive snowfall" aria-pressed="true" type="button" title="Toggle holiday snowfall">
-      <span class="snow-toggle-icon" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <line x1="12" y1="2" x2="12" y2="22"/>
-          <line x1="2" y1="12" x2="22" y2="12"/>
-          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
-          <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/>
-          <polyline points="10 4 12 2 14 4"/>
-          <polyline points="10 20 12 22 14 20"/>
-          <polyline points="4 10 2 12 4 14"/>
-          <polyline points="20 10 22 12 20 14"/>
-        </svg>
-      </span>
-      <span class="snow-toggle-text">Holiday Snow</span>
-    </button>
 
   </div>
 </footer>
@@ -376,6 +463,55 @@
     input.value = '';
   };
 
+  window.updateNavbarAuthUI = function () {
+    const user = getSignedInUser();
+    const navItem = document.getElementById('nav-account-item');
+    if (navItem) {
+      navItem.innerHTML = renderAccountItemInner(user);
+    }
+    const mobileAuthItem = document.getElementById('mobile-auth-nav-item');
+    if (mobileAuthItem) {
+      mobileAuthItem.innerHTML = user
+        ? `<a href="#" onclick="window.handleGlobalLogout(event)">Sign Out (${escapeHtml(user.firstName || user.first_name || 'Account')})</a>`
+        : `<a href="${LINKS.login}">Sign In / Register</a>`;
+    }
+  };
+
+  async function syncNavbarAuthWithBackend() {
+    if (!window.NoahvelleAPI || typeof window.NoahvelleAPI.checkAuth !== 'function') return;
+    try {
+      const res = await window.NoahvelleAPI.checkAuth();
+      if (res && res.status === 'success') {
+        if (res.authenticated && res.user && res.user.role === 'customer') {
+          const normalized = {
+            id: res.user.id,
+            firstName: res.user.first_name,
+            lastName: res.user.last_name,
+            email: res.user.email,
+            phone: res.user.phone || '',
+            address: res.user.address || '',
+            city: res.user.city || '',
+            postalCode: res.user.postal_code || '',
+            role: 'customer'
+          };
+          localStorage.setItem('noahvelle_user', JSON.stringify(normalized));
+          localStorage.setItem('noahvelle_session', 'true');
+        } else if (!res.networkError) {
+          localStorage.removeItem('noahvelle_session');
+          localStorage.removeItem('noahvelle_user');
+        }
+        window.updateNavbarAuthUI();
+        if (typeof window.updateCartBadge === 'function') window.updateCartBadge();
+        if (typeof window.updateWishlistBadge === 'function') window.updateWishlistBadge();
+        if (typeof window.syncWishlistButtons === 'function') window.syncWishlistButtons();
+        if (typeof window.renderAllWishlists === 'function') window.renderAllWishlists();
+        if (typeof window.renderCartPage === 'function') window.renderCartPage();
+      }
+    } catch (e) {
+      // Silent fail
+    }
+  }
+
   /* ─────────────────────────────────────────────
      Auto-inject into DOM
   ───────────────────────────────────────────── */
@@ -397,6 +533,9 @@
     if (typeof window.updateCartBadge === 'function') window.updateCartBadge();
     if (typeof window.updateWishlistBadge === 'function') window.updateWishlistBadge();
     if (typeof window.initActiveNav === 'function') window.initActiveNav();
+
+    // Verify auth session with DB and refresh navbar UI
+    syncNavbarAuthWithBackend();
   }
 
   if (document.readyState === 'loading') {

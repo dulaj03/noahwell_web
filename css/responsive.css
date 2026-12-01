@@ -46,21 +46,35 @@ h3 { font-size: 1.3rem; }
   text-align: left;
 }
 
-.nav-logo a {
+.nav-logo a,
+.nav-logo-link {
   font-size: 1.18rem;
   letter-spacing: 0.12em;
   white-space: nowrap;
+  gap: 8px;
+}
+
+.nav-logo-img {
+  width: 34px;
+  height: 34px;
 }
 
 @media (max-width: 400px) {
-  .nav-logo a {
+  .nav-logo a,
+  .nav-logo-link {
     font-size: 1.05rem;
     letter-spacing: 0.1em;
+    gap: 6px;
+  }
+  .nav-logo-img {
+    width: 28px;
+    height: 28px;
   }
 }
 
 @media (max-width: 350px) {
-  .nav-logo a {
+  .nav-logo a,
+  .nav-logo-link {
     font-size: 0.95rem;
     letter-spacing: 0.08em;
   }
@@ -273,9 +287,16 @@ h3 { font-size: 1.3rem; }
     flex: unset;
   }
 
-  .nav-logo a {
+  .nav-logo a,
+  .nav-logo-link {
     font-size: 1.5rem;
     letter-spacing: 0.18em;
+    gap: 12px;
+  }
+
+  .nav-logo-img {
+    width: 50px;
+    height: 50px;
   }
 
   .nav-right {

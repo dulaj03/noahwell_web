@@ -99,6 +99,19 @@
       });
     },
 
+    async changePassword(currentPassword, newPassword) {
+      return await request('auth.php?action=change_password', {
+        method: 'POST',
+        body: { current_password: currentPassword, new_password: newPassword }
+      });
+    },
+
+    async deleteAccount() {
+      return await request('auth.php?action=delete_account', {
+        method: 'POST'
+      });
+    },
+
     // 3. ORDERS & CHECKOUT (from noahvelle_web + decrement POS stock)
     async createOrder(orderData) {
       return await request('orders.php', {

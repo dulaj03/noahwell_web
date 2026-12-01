@@ -163,6 +163,11 @@
   border: 1px solid var(--color-beige, #E8E0D5);
 }
 
+.product-card .badge-seasonal {
+  background: #8B5E1A;
+  color: var(--color-white, #FFFFFF);
+}
+
 /* Card Action Overlay Buttons (Quick View & Add to Bag) */
 .product-card-actions {
   position: absolute;
@@ -1070,6 +1075,42 @@
   transform: scale(1.08);
 }
 
+/* Gallery Prev / Next Arrows */
+.pdp-gallery-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(232, 224, 213, 0.9);
+  color: var(--color-charcoal, #2C2C2C);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.pdp-gallery-arrow:hover {
+  opacity: 1;
+  background: #ffffff;
+  transform: translateY(-50%) scale(1.06);
+}
+
+.pdp-gallery-prev { left: 14px; }
+.pdp-gallery-next { right: 14px; }
+
+.pdp-gallery-arrow[hidden] {
+  display: none;
+}
+
 .pdp-image-zoom-hint {
   position: absolute;
   bottom: 12px;
@@ -1398,7 +1439,30 @@
 .pdp-purchase-actions {
   display: flex;
   gap: 14px;
-  margin: 28px 0 24px;
+  margin: 28px 0 12px;
+}
+
+.pdp-buy-now-btn {
+  width: 100%;
+  height: 50px;
+  margin-bottom: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  letter-spacing: 0.14em;
+  font-weight: 600;
+  font-size: 0.85rem;
+  border: 1px solid var(--color-soft-black, #1A1A1A);
+  color: var(--color-soft-black, #1A1A1A);
+  background: transparent;
+  border-radius: 2px;
+  transition: all 0.2s ease;
+}
+
+.pdp-buy-now-btn:hover {
+  background: var(--color-soft-black, #1A1A1A);
+  color: #FFF;
 }
 
 .pdp-qty-counter {
@@ -1443,6 +1507,37 @@
   font-weight: 600;
   font-size: 0.85rem;
 }
+
+.pdp-qty-btn:disabled,
+.pdp-add-to-bag-btn:disabled,
+.pdp-buy-now-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.pdp-size-pill.out-of-stock {
+  opacity: 0.48;
+  text-decoration: line-through;
+  border-style: dashed;
+}
+
+.pdp-size-pill.out-of-stock.selected {
+  opacity: 0.8;
+  background: #f5f1ec;
+  color: #8b3a3a;
+  border-color: #c0392b;
+}
+
+.pdp-stock-status {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+.pdp-stock-status.is-in { color: #2d6a4f; }
+.pdp-stock-status.is-low { color: #8b5e1a; }
+.pdp-stock-status.is-out { color: #c0392b; }
 
 /* Value Perks Grid */
 .pdp-perks-grid {

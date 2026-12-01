@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>NOAHVELLE — Atelier Admin Panel</title>
+  <link rel="icon" type="image/png" href="assets/logo.PNG?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/pages/admin.css?v=1.3" />
+  <script>
+    // Immediate pre-render auth check: never expose panel without verified admin session
+    window.__adminAuthPromise = fetch('backend/api/admin.php?action=check', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.authenticated || !res.admin || res.admin.role !== 'admin') {
+          window.location.replace('pandan.html');
+          return null;
+        }
+        return res.admin;
+      })
+      .catch(function () {
+        window.location.replace('pandan.html');
+        return null;
+      });
+  </script>
+</head>
+<body>
+
+  <!-- Auth Gate Overlay (shown only while verifying session) -->
+  <div id="admin-auth-gate" class="admin-auth-gate">
+    <div class="gate-logo">NOAHVELLE</div>
+    <p>Verifying Administrator Session...</p>
+  </div>
+
+  <!-- Protected Admin Shell (hidden until verified) -->
+  <div id="admin-shell" class="admin-shell" style="display: none;">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="admin-sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-header">
+          <img src="assets/logo.PNG" alt="NOAHVELLE Crest" class="sidebar-logo-img" />
+          <div>
+            <span class="eyebrow">Pandan Labs Console</span>
+            <h1>NOAHVELLE</h1>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-section-label">Overview</span>
+        <button class="sidebar-link active" data-section="overview">
+          <span class="sidebar-link-left">Dashboard</span>
+        </button>
+
+        <span class="nav-section-label">Storefront &amp; Catalog</span>
+        <button class="sidebar-link" data-section="orders">
+          <span class="sidebar-link-left">Orders</span>
+          <span class="nav-badge" id="badge-pending-orders" style="display:none;">0</span>
+        </button>
+        <button class="sidebar-link" data-section="products">
+          <span class="sidebar-link-left">Products &amp; Photos</span>
+        </button>
+        <button class="sidebar-link" data-section="categories">
+          <span class="sidebar-link-left">Categories</span>
+        </button>
+        <button class="sidebar-link" data-section="offers">
+          <span class="sidebar-link-left">Product Offers</span>
+        </button>
+        <button class="sidebar-link" data-section="seasonal">
+          <span class="sidebar-link-left">Seasonal Effects</span>
+        </button>
+        <button class="sidebar-link" data-section="shipping">
+          <span class="sidebar-link-left">Shipping Fees</span>
+        </button>
+
+        <span class="nav-section-label">Community &amp; Access</span>
+        <button class="sidebar-link" data-section="customers">
+          <span class="sidebar-link-left">Customers &amp; Admins</span>
+        </button>
+        <button class="sidebar-link" data-section="reviews">
+          <span class="sidebar-link-left">Reviews</span>
+        </button>
+        <button class="sidebar-link" data-section="newsletter">
+          <span class="sidebar-link-left">Newsletter</span>
+        </button>
+        <button class="sidebar-link" data-section="messages">
+          <span class="sidebar-link-left">Messages</span>
+          <span class="nav-badge" id="badge-unread-msgs" style="display:none;">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="index.html" target="_blank" class="btn-store-link">View Live Store</a>
+        <button type="button" id="admin-logout-btn" class="btn-admin-logout">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-nav-btn" id="mobile-nav-btn" aria-label="Toggle Menu">&#9776;</button>
+          <h2 class="topbar-title" id="topbar-title">Dashboard Overview</h2>
+        </div>
+        <div class="topbar-user">
+          <span>Signed in as <strong id="admin-name-display">Admin</strong></span>
+        </div>
+      </header>
+
+      <main class="admin-content">
+
+        <!-- SECTION 1: OVERVIEW -->
+        <section id="sec-overview" class="admin-section active">
+          <div class="kpi-grid" id="kpi-grid"></div>
+
+          <div class="overview-grid">
+            <div class="panel-card">
+              <div class="panel-card-header">
+                <h2>Recent Orders</h2>
+                <button class="btn btn-outline btn-sm" onclick="window.switchAdminSection('orders')">View All</button>
+              </div>
+              <div class="table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Order #</th>
+                      <th>Customer</th>
+                      <th>Total</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-recent-orders"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-card-header">
+                <h2>Low Stock Alerts</h2>
+                <button class="btn btn-outline btn-sm" onclick="window.switchAdminSection('products')">Manage Stock</button>
+              </div>
+              <div class="table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Variant</th>
+                      <th>Stock</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-low-stock"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: ORDERS -->
+        <section id="sec-orders" class="admin-section">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h2>Web Orders</h2>
+              <div class="toolbar">
+                <input type="text" id="orders-search" class="input-control" placeholder="Search order #, name, email..." />
+                <select id="orders-status-filter" class="select-control">
+                  <option value="all">All Statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="processing">Processing</option>
+                  <option value="shipped">Shipped</option>
+                  <option value="delivered">Delivered</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+                <button class="btn btn-outline btn-sm" id="orders-refresh-btn">Refresh</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Order Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: PRODUCTS & PHOTOS -->
+        <section id="sec-products" class="admin-section">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h2>Products &amp; Inventory (POS Synced)</h2>
+              <div class="toolbar">
+                <input type="text" id="products-search" class="input-control" placeholder="Search product name..." />
+                <select id="products-cat-filter" class="select-control">
+                  <option value="0">All Categories</option>
+                </select>
+                <button class="btn btn-primary btn-sm" id="add-product-btn">+ Add Product</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Photo</th>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="products-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: CATEGORIES -->
+        <section id="sec-categories" class="admin-section">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h2>Categories</h2>
+              <button class="btn btn-primary btn-sm" id="add-category-btn">+ Add Category</button>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Products</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="categories-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: CUSTOMERS & ADMINS -->
+        <section id="sec-customers" class="admin-section">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h2>Registered Users &amp; Administrators</h2>
+              <button class="btn btn-primary btn-sm" id="add-admin-btn">+ New Admin Account</button>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone / City</th>
+                    <th>Role</th>
+                    <th>Orders</th>
+                    <th>Total Spent</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 6: REVIEWS (PRODUCT-WISE & MAX 5 SELECTION) -->
+        <section id="sec-reviews" class="admin-section">
+          <!-- Sub-view A: Product List -->
+          <div class="panel-card" id="reviews-products-view">
+            <div class="panel-card-header" style="flex-wrap:wrap;gap:12px;">
+              <div>
+                <h2>Customer Reviews (By Product)</h2>
+                <p style="font-size:0.82rem;color:#756d63;margin:4px 0 0;">Click on any product to view its customer reviews and select up to 5 featured reviews for the storefront.</p>
+              </div>
+              <div class="toolbar">
+                <input type="text" id="reviews-product-search" class="admin-input" placeholder="Search product name or ID..." style="min-width:220px;" />
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Total Reviews</th>
+                    <th>Avg Rating</th>
+                    <th>Featured on Website</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="reviews-products-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Sub-view B: Specific Product's Reviews -->
+          <div class="panel-card" id="reviews-detail-view" style="display:none;">
+            <div class="panel-card-header" style="flex-wrap:wrap;gap:12px;">
+              <div style="display:flex;align-items:center;gap:14px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="window.backToReviewProducts()">&larr; Back to Products</button>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <img id="rev-detail-prod-img" src="" alt="" style="width:44px;height:54px;object-fit:cover;border-radius:4px;background:#f4f1ec;" />
+                  <div>
+                    <h2 id="rev-detail-prod-name" style="margin:0;">Product Reviews</h2>
+                    <span id="rev-detail-prod-meta" style="font-size:0.8rem;color:#756d63;"></span>
+                  </div>
+                </div>
+              </div>
+              <div id="rev-detail-selected-counter" class="badge badge-approved" style="font-size:0.82rem;padding:8px 14px;">
+                Selected for Website: 0 / 5
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Reviewer</th>
+                    <th>Rating</th>
+                    <th>Review</th>
+                    <th>Status</th>
+                    <th>Show on Website (Max 5)</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="reviews-detail-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 7: NEWSLETTER -->
+        <section id="sec-newsletter" class="admin-section">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h2>Newsletter Subscribers</h2>
+              <button class="btn btn-outline btn-sm" id="export-newsletter-btn">Export CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Subscribed Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="newsletter-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 8: CONTACT MESSAGES -->
+        <section id="sec-messages" class="admin-section">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h2>Contact Messages</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>From</th>
+                    <th>Subject</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="messages-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 9: PRODUCT OFFERS -->
+        <section id="sec-offers" class="admin-section">
+          <!-- Hero / Bulk Percentage Offer Card -->
+          <div class="panel-card" style="margin-bottom:20px;">
+            <div class="panel-card-header" style="flex-wrap:wrap;gap:12px;">
+              <div>
+                <h2>Seasonal Hero &amp; Bulk Offer Campaign</h2>
+                <p style="font-size:0.82rem;color:var(--admin-muted,#888);margin:4px 0 0;">Apply the same % discount to multiple selected products at once. Active campaign details and end date power the Offers Page hero &amp; countdown clock.</p>
+              </div>
+              <div class="toolbar">
+                <button class="btn btn-primary btn-sm" id="open-bulk-hero-offer-btn" type="button">+ Create Hero / Bulk Offer</button>
+              </div>
+            </div>
+            <div id="hero-offer-status-bar" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 16px;background:rgba(139,94,26,0.06);border:1px solid rgba(139,94,26,0.18);border-radius:6px;font-size:0.86rem;">
+              <span id="hero-offer-status-text">Loading active hero campaign...</span>
+              <button type="button" class="btn btn-outline btn-sm" id="clear-hero-offer-btn" style="display:none;">Reset Hero Campaign</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h2>Product Offers</h2>
+              <button class="btn btn-primary btn-sm" id="add-offer-btn">+ Add Single Offer</button>
+            </div>
+            <p style="font-size:0.82rem;color:var(--admin-muted,#888);margin:0 0 16px;">Set a percentage or fixed discount (and optional badge label) on individual products. Active offers override product card and detail page pricing automatically.</p>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Base Price</th>
+                    <th>Discount</th>
+                    <th>Offer Price</th>
+                    <th>Badge</th>
+                    <th>Seasonal</th>
+                    <th>Validity</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="offers-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 10: SEASONAL EFFECTS -->
+        <section id="sec-seasonal" class="admin-section">
+          <div class="panel-card" style="max-width:640px;">
+            <div class="panel-card-header">
+              <h2>Seasonal Effects</h2>
+            </div>
+            <p style="font-size:0.82rem;color:var(--admin-muted,#888);margin:0 0 20px;">Control what seasonal theme and effects are displayed to storefront visitors. Changes apply immediately on next page load.</p>
+            <form id="seasonal-settings-form">
+              <div class="form-group-admin">
+                <label>Active Seasonal Theme</label>
+                <select id="seasonal-effect-select" class="select-control" name="seasonal_effect">
+                  <option value="none">None — Standard Storefront</option>
+                  <option value="christmas">🎄 Christmas / Holiday Edit</option>
+                  <option value="new_year">🎆 New Year</option>
+                  <option value="valentines">💐 Valentine's Day</option>
+                </select>
+                <small style="display:block;margin-top:6px;color:var(--admin-muted,#888);">Activating a theme shows the announcement banner, santa-hat logo on Christmas, and applies the seasonal badge to offers marked as "seasonal".</small>
+              </div>
+
+              <div class="form-group-admin" style="margin-top:16px;">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                  <input type="checkbox" id="seasonal-snow-toggle" name="seasonal_snow" style="width:16px;height:16px;accent-color:#1a1a1a;">
+                  Enable Snowfall Effect on Storefront
+                </label>
+                <small style="display:block;margin-top:4px;color:var(--admin-muted,#888);margin-left:26px;">Shows a subtle animated snowfall canvas across all storefront pages.</small>
+              </div>
+
+              <div class="form-group-admin" style="margin-top:16px;">
+                <label>Announcement Banner Text</label>
+                <input type="text" id="seasonal-banner-text" name="seasonal_banner_text" class="input-control" placeholder="e.g. THE CHRISTMAS EDIT • COMPLIMENTARY GIFT PACKAGING • CODE: NOEL" maxlength="220" />
+                <small style="display:block;margin-top:4px;color:var(--admin-muted,#888);">Shown in the top banner when a seasonal theme is active. Leave blank for default.</small>
+              </div>
+
+              <div style="margin-top:24px;display:flex;gap:12px;align-items:center;">
+                <button type="submit" class="btn btn-primary">Save Seasonal Settings</button>
+                <span id="seasonal-save-status" style="font-size:0.82rem;color:var(--admin-muted,#888);"></span>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- SECTION 11: SHIPPING FEE RULES -->
+        <section id="sec-shipping" class="admin-section">
+          <div class="panel-card" style="max-width:640px;">
+            <div class="panel-card-header">
+              <h2>Shipping Fee Rules</h2>
+            </div>
+            <p style="font-size:0.82rem;color:var(--admin-muted,#888);margin:0 0 20px;">Configure quantity-based shipping fees shown in the Shopping Bag, Checkout Gateway, and stored on new orders. (Store Pickup is always free.)</p>
+
+            <form id="shipping-settings-form">
+              <div class="form-group-admin">
+                <label for="ship-threshold-items">Item Count Threshold *</label>
+                <input type="number" id="ship-threshold-items" min="1" step="1" value="2" class="input-control" required />
+                <small style="display:block;margin-top:4px;color:var(--admin-muted,#888);">For example, set to <strong>2</strong> to apply one rate for 1 item (below 2) and another rate for 2 or more items.</small>
+              </div>
+
+              <div class="form-group-admin" style="margin-top:16px;">
+                <label for="ship-below-fee">Shipping Fee (Below <span class="ship-thresh-label">2</span> Items) — LKR *</label>
+                <input type="number" id="ship-below-fee" min="0" step="0.01" value="400" class="input-control" required placeholder="e.g. 400.00" />
+              </div>
+
+              <div class="form-group-admin" style="margin-top:16px;">
+                <label for="ship-above-mode">Shipping Rule (<span class="ship-thresh-label">2</span> or More Items)</label>
+                <select id="ship-above-mode" class="select-control">
+                  <option value="free">Free Shipping (LKR 0.00)</option>
+                  <option value="fixed">Fixed Price (LKR)</option>
+                </select>
+              </div>
+
+              <div class="form-group-admin" id="ship-above-fee-wrap" style="margin-top:16px;display:none;">
+                <label for="ship-above-fee">Shipping Fee (<span class="ship-thresh-label">2</span> or More Items) — LKR *</label>
+                <input type="number" id="ship-above-fee" min="0" step="0.01" value="0" class="input-control" placeholder="e.g. 250.00" />
+              </div>
+
+              <div id="ship-rule-preview" style="margin-top:18px;padding:12px 16px;background:rgba(139,94,26,0.06);border:1px solid rgba(139,94,26,0.2);border-radius:6px;font-size:0.85rem;">
+                Preview: Below 2 items → LKR 400.00 &bull; 2 or more items → FREE
+              </div>
+
+              <div style="margin-top:24px;display:flex;gap:12px;align-items:center;">
+                <button type="submit" class="btn btn-primary">Save Shipping Rules</button>
+                <span id="shipping-save-status" style="font-size:0.82rem;color:var(--admin-muted,#888);"></span>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Generic Admin Modal -->
+  <div class="admin-modal-backdrop" id="admin-modal-backdrop">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <h3 id="admin-modal-title">Modal</h3>
+        <button type="button" class="modal-close" id="admin-modal-close">&times;</button>
+      </div>
+      <div class="admin-modal-body" id="admin-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="admin-toast" id="admin-toast"></div>
+
+  <script src="js/admin.js?v=1.6"></script>
+</body>
+</html>

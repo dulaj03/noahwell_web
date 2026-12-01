@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="NOAHVELLE — Luxury Fashion Product Details. Refined silhouettes, pure silks, and tailored outerwear." />
   <title id="pdp-meta-title">NOAHVELLE — Product Details</title>
+  <link rel="icon" type="image/png" href="../assets/logo.PNG?v=1" />
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,13 +14,13 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="../css/style.css" />
-  <link rel="stylesheet" href="../css/components.css" />
-  <link rel="stylesheet" href="../css/pages/product.css" />
-  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/components.css?v=2.8" />
+  <link rel="stylesheet" href="../css/pages/product.css?v=2.8" />
+  <link rel="stylesheet" href="../css/responsive.css?v=2.7" />
 </head>
 <body class="pdp-body">
 
-  <!-- ===== SHARED HEADER (Injected by components.js) ===== -->
+  <!-- ===== SHARED HEADER (Injected by components.js?v=2.8) ===== -->
   <div id="header-placeholder"></div>
 
   <!-- ===== TOAST CONTAINER ===== -->
@@ -61,6 +62,13 @@
               <div class="pdp-image-zoom-wrap" id="pdp-image-zoom-wrap">
                 <img id="pdp-active-img" class="pdp-active-img" src="" alt="NOAHVELLE Piece" />
               </div>
+
+              <button class="pdp-gallery-arrow pdp-gallery-prev" id="pdp-gallery-prev" type="button" aria-label="Previous image" hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button class="pdp-gallery-arrow pdp-gallery-next" id="pdp-gallery-next" type="button" aria-label="Next image" hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
 
               <div class="pdp-image-zoom-hint">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
@@ -114,17 +122,6 @@
               Garment description loading...
             </p>
 
-            <!-- Color Options -->
-            <div class="pdp-option-block" id="pdp-color-block">
-              <div class="pdp-option-header">
-                <span class="pdp-option-label">COLOR:</span>
-                <span class="pdp-option-selected" id="pdp-selected-color-label">Default</span>
-              </div>
-              <div class="pdp-color-swatches" id="pdp-color-swatches">
-                <!-- Injected by JS -->
-              </div>
-            </div>
-
             <!-- Size Options -->
             <div class="pdp-option-block" id="pdp-size-block">
               <div class="pdp-option-header">
@@ -137,6 +134,7 @@
               <div class="pdp-size-pills" id="pdp-size-pills">
                 <!-- Injected by JS -->
               </div>
+              <div class="pdp-stock-status" id="pdp-stock-status"></div>
             </div>
 
             <!-- Quantity & Primary Purchase Buttons -->
@@ -152,6 +150,11 @@
                 ADD TO BAG
               </button>
             </div>
+
+            <button type="button" class="btn btn-outline btn-full pdp-buy-now-btn" id="pdp-buy-now-btn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              BUY NOW
+            </button>
 
             <!-- Value Guarantees -->
             <div class="pdp-perks-grid">
@@ -203,15 +206,16 @@
               
               <div class="pdp-accordion-item">
                 <button class="pdp-accordion-trigger" aria-expanded="true" type="button">
-                  <span>SILHOUETTE &amp; FIT</span>
+                  <span>PRODUCT DETAILS</span>
                   <span class="accordion-arrow">−</span>
                 </button>
                 <div class="pdp-accordion-body" style="display: block;">
-                  <ul class="pdp-detail-list" id="pdp-fit-list">
-                    <li>Designed for a refined, fluid silhouette that drapes naturally.</li>
-                    <li>Model is 178cm / 5'10" and wearing size S.</li>
-                    <li>Tailored French seams and reinforced stress points for lasting poise.</li>
-                    <li>Fits true to European size measurements.</li>
+                  <ul class="pdp-detail-list" id="pdp-details-list">
+                    <!-- Populated by JS from DB fields: brand, category, sizes -->
+                    <li id="pdp-detail-brand" style="display:none;"><strong>Brand:</strong> <span></span></li>
+                    <li id="pdp-detail-category" style="display:none;"><strong>Category:</strong> <span></span></li>
+                    <li id="pdp-detail-sizes" style="display:none;"><strong>Available Sizes:</strong> <span></span></li>
+                    <li id="pdp-detail-stock" style="display:none;"><strong>Availability:</strong> <span></span></li>
                   </ul>
                 </div>
               </div>
@@ -281,35 +285,35 @@
         
         <!-- Score summary card -->
         <div class="pdp-rating-card">
-          <div class="pdp-score-big" id="pdp-score-big">4.9</div>
+          <div class="pdp-score-big" id="pdp-score-big">5.0</div>
           <div class="pdp-score-stars" id="pdp-score-stars">★★★★★</div>
-          <p class="pdp-score-text">Based on <span id="pdp-score-total">88</span> verified client experiences</p>
+          <p class="pdp-score-text">Based on <span id="pdp-score-total">0</span> verified client reviews</p>
           
-          <div class="pdp-breakdown-bars">
+          <div class="pdp-breakdown-bars" id="pdp-breakdown-bars">
             <div class="pdp-bar-row">
               <span>5 ★</span>
-              <div class="bar-track"><div class="bar-fill" style="width: 88%;"></div></div>
-              <span>88%</span>
+              <div class="bar-track"><div class="bar-fill" id="bar-fill-5" style="width: 0%;"></div></div>
+              <span id="bar-pct-5">0%</span>
             </div>
             <div class="pdp-bar-row">
               <span>4 ★</span>
-              <div class="bar-track"><div class="bar-fill" style="width: 10%;"></div></div>
-              <span>10%</span>
+              <div class="bar-track"><div class="bar-fill" id="bar-fill-4" style="width: 0%;"></div></div>
+              <span id="bar-pct-4">0%</span>
             </div>
             <div class="pdp-bar-row">
               <span>3 ★</span>
-              <div class="bar-track"><div class="bar-fill" style="width: 2%;"></div></div>
-              <span>2%</span>
+              <div class="bar-track"><div class="bar-fill" id="bar-fill-3" style="width: 0%;"></div></div>
+              <span id="bar-pct-3">0%</span>
             </div>
             <div class="pdp-bar-row">
               <span>2 ★</span>
-              <div class="bar-track"><div class="bar-fill" style="width: 0%;"></div></div>
-              <span>0%</span>
+              <div class="bar-track"><div class="bar-fill" id="bar-fill-2" style="width: 0%;"></div></div>
+              <span id="bar-pct-2">0%</span>
             </div>
             <div class="pdp-bar-row">
               <span>1 ★</span>
-              <div class="bar-track"><div class="bar-fill" style="width: 0%;"></div></div>
-              <span>0%</span>
+              <div class="bar-track"><div class="bar-fill" id="bar-fill-1" style="width: 0%;"></div></div>
+              <span id="bar-pct-1">0%</span>
             </div>
           </div>
         </div>
@@ -395,6 +399,8 @@
               <option value="5">★★★★★ — Exceptional Quality (5/5)</option>
               <option value="4">★★★★☆ — Very Good (4/5)</option>
               <option value="3">★★★☆☆ — Average (3/5)</option>
+              <option value="2">★★☆☆☆ — Below Expectations (2/5)</option>
+              <option value="1">★☆☆☆☆ — Poor (1/5)</option>
             </select>
           </div>
 
@@ -414,6 +420,24 @@
     </div>
   </div>
 
+  <!-- ===== ACCOUNT REQUIRED POPUP MODAL (FOR REVIEWS) ===== -->
+  <div class="modal-overlay" id="auth-required-modal" role="dialog" aria-modal="true" aria-label="Account Required">
+    <div class="modal write-review-modal-box" style="max-width: 460px;">
+      <button class="modal-close" id="auth-required-close" aria-label="Close modal">&times;</button>
+      <div class="write-review-content" style="text-align: center; padding: 12px 8px;">
+        <span class="size-guide-tag">CLIENT VOICES</span>
+        <h3 class="size-guide-title" style="margin-top: 8px;">ACCOUNT REQUIRED</h3>
+        <p style="color: #666; font-size: 0.92rem; line-height: 1.6; margin: 12px 0 24px;">
+          To write and submit a product review, you must have an active NOAHVELLE account. Please sign in or create an account to continue.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <a href="login.html" id="auth-required-login-link" class="btn btn-primary btn-full" style="text-align: center;">SIGN IN / CREATE ACCOUNT</a>
+          <button type="button" class="btn btn-outline btn-full" id="auth-required-cancel">CLOSE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== QUICK VIEW MODAL (Fallback/Global) ===== -->
   <div class="modal-overlay" id="quick-view-modal" role="dialog" aria-modal="true" aria-label="Quick view">
     <div class="modal quick-view-modal">
@@ -422,17 +446,17 @@
     </div>
   </div>
 
-  <!-- ===== SHARED FOOTER (Injected by components.js) ===== -->
+  <!-- ===== SHARED FOOTER (Injected by components.js?v=2.8) ===== -->
   <div id="footer-placeholder"></div>
 
   <!-- ===== CORE SCRIPTS ===== -->
   <script src="../js/main.js?v=2.1"></script>
-  <script src="../js/api.js?v=2.1"></script>
+  <script src="../js/api.js?v=2.4"></script>
   <script src="../js/products.js?v=2.1"></script>
-  <script src="../js/cart.js?v=2.1"></script>
-  <script src="../js/wishlist.js?v=2.1"></script>
-  <script src="../js/search.js?v=2.1"></script>
-  <script src="../js/components.js?v=2.1"></script>
+  <script src="../js/cart.js?v=2.9"></script>
+  <script src="../js/wishlist.js?v=2.6"></script>
+  <script src="../js/search.js?v=2.4"></script>
+  <script src="../js/components.js?v=2.8"></script>
 
   <!-- ===== PRODUCT DETAILS PAGE LOGIC ===== -->
   <script>
@@ -476,16 +500,16 @@
       if (titleEl) titleEl.textContent = product.name;
       if (descEl) descEl.textContent = product.description;
       if (starsEl) starsEl.textContent = '★★★★★';
-      if (ratingNum) ratingNum.textContent = product.rating || '5.0';
-      if (reviewsCount) reviewsCount.textContent = `(${product.reviewCount || 88} reviews)`;
+      if (ratingNum) ratingNum.textContent = product.rating ? Number(product.rating).toFixed(1) : '5.0';
+      if (reviewsCount) reviewsCount.textContent = `(${product.reviewCount || 0} reviews)`;
 
       // Score card
       const scoreBig = document.getElementById('pdp-score-big');
       const scoreStars = document.getElementById('pdp-score-stars');
       const scoreTotal = document.getElementById('pdp-score-total');
-      if (scoreBig) scoreBig.textContent = product.rating || '5.0';
+      if (scoreBig) scoreBig.textContent = product.rating ? Number(product.rating).toFixed(1) : '5.0';
       if (scoreStars) scoreStars.textContent = '★★★★★';
-      if (scoreTotal) scoreTotal.textContent = product.reviewCount || 88;
+      if (scoreTotal) scoreTotal.textContent = product.reviewCount || 0;
 
       // 5. Pricing Display
       const format = window.formatPrice || (val => `LKR ${Number(val).toFixed(2)}`);
@@ -512,11 +536,14 @@
       const badgeSlot = document.getElementById('pdp-badge-slot');
       if (badgeSlot) {
         if (product.isOnSale) {
-          badgeSlot.innerHTML = `<span class="badge badge-sale">SALE &bull; -${product.discountPercent}%</span>`;
-        } else if (product.isFeatured) {
-          badgeSlot.innerHTML = `<span class="badge badge-holiday">HOLIDAY EDIT</span>`;
+          const prefix = product.offerBadge ? `${product.offerBadge} &bull; ` : 'SALE &bull; ';
+          badgeSlot.innerHTML = `<span class="badge badge-sale">${prefix}-${product.discountPercent}%</span>`;
+        } else if (product.offerBadge) {
+          badgeSlot.innerHTML = `<span class="badge badge-seasonal">${product.offerBadge}</span>`;
         } else if (product.isNew) {
           badgeSlot.innerHTML = `<span class="badge badge-new">NEW ARRIVAL</span>`;
+        } else {
+          badgeSlot.innerHTML = '';
         }
       }
 
@@ -526,115 +553,260 @@
 
       const activeImg = document.getElementById('pdp-active-img');
       const thumbsContainer = document.getElementById('pdp-thumbnails-strip');
+      const prevArrow = document.getElementById('pdp-gallery-prev');
+      const nextArrow = document.getElementById('pdp-gallery-next');
+      let currentPhotoIndex = 0;
+
+      function setActivePhoto(idx) {
+        if (!galleryPhotos.length) return;
+        currentPhotoIndex = (idx + galleryPhotos.length) % galleryPhotos.length;
+        if (activeImg && galleryPhotos[currentPhotoIndex]) {
+          activeImg.style.opacity = '0.4';
+          activeImg.src = galleryPhotos[currentPhotoIndex];
+          setTimeout(() => { activeImg.style.opacity = '1'; }, 120);
+        }
+        if (thumbsContainer) {
+          thumbsContainer.querySelectorAll('.pdp-thumb-btn').forEach((b, i) => {
+            b.classList.toggle('active', i === currentPhotoIndex);
+          });
+        }
+      }
 
       if (activeImg && galleryPhotos.length) {
         activeImg.src = galleryPhotos[0];
         activeImg.alt = `${product.name} primary atelier view`;
         activeImg.onerror = function () {
           this.onerror = null;
-          this.src = 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80';
+          this.src = '../backend/api/image.php?fallback=1';
         };
+      }
+
+      if (prevArrow && nextArrow) {
+        const showArrows = galleryPhotos.length > 1;
+        prevArrow.hidden = !showArrows;
+        nextArrow.hidden = !showArrows;
+        prevArrow.onclick = () => setActivePhoto(currentPhotoIndex - 1);
+        nextArrow.onclick = () => setActivePhoto(currentPhotoIndex + 1);
+
+        if (showArrows) {
+          document.addEventListener('keydown', (e) => {
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+            if (e.key === 'ArrowLeft') {
+              setActivePhoto(currentPhotoIndex - 1);
+            } else if (e.key === 'ArrowRight') {
+              setActivePhoto(currentPhotoIndex + 1);
+            }
+          });
+        }
       }
 
       if (thumbsContainer) {
         thumbsContainer.innerHTML = galleryPhotos.map((url, idx) => `
           <button class="pdp-thumb-btn ${idx === 0 ? 'active' : ''}" data-index="${idx}" aria-label="View photo ${idx + 1}" type="button">
-            <img src="${url}" alt="${product.name} angle ${idx + 1}" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80';" />
+            <img src="${url}" alt="${product.name} angle ${idx + 1}" loading="lazy" onerror="this.onerror=null; this.src='../backend/api/image.php?fallback=1';" />
           </button>
         `).join('');
 
         thumbsContainer.querySelectorAll('.pdp-thumb-btn').forEach(btn => {
           btn.addEventListener('click', function () {
-            thumbsContainer.querySelectorAll('.pdp-thumb-btn').forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
             const idx = parseInt(this.getAttribute('data-index'), 10);
-            if (activeImg && galleryPhotos[idx]) {
-              activeImg.style.opacity = '0.4';
-              activeImg.src = galleryPhotos[idx];
-              setTimeout(() => { activeImg.style.opacity = '1'; }, 120);
-            }
+            setActivePhoto(idx);
           });
         });
       }
 
-      // 7. Interactive Color Swatches
-      const colors = product.colors && product.colors.length ? product.colors : ['Classic Champagne', 'Soft Black', 'Oatmeal'];
-      let selectedColor = colors[0];
-      const colorLabel = document.getElementById('pdp-selected-color-label');
-      const swatchesContainer = document.getElementById('pdp-color-swatches');
+      // 7. Populate PRODUCT DETAILS accordion from real DB fields
+      const setDetailRow = (id, value) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (value) {
+          el.querySelector('span').textContent = value;
+          el.style.display = '';
+        } else {
+          el.style.display = 'none';
+        }
+      };
+      setDetailRow('pdp-detail-brand', product.brand || 'NOAHVELLE');
+      setDetailRow('pdp-detail-category', product.category || '');
+      const sizesStr = (product.sizes && product.sizes.length) ? product.sizes.join(', ') : '';
+      setDetailRow('pdp-detail-sizes', sizesStr);
 
-      if (colorLabel) colorLabel.textContent = selectedColor;
-      if (swatchesContainer) {
-        swatchesContainer.innerHTML = colors.map((col, idx) => `
-          <button type="button" class="pdp-color-pill ${idx === 0 ? 'selected' : ''}" data-color="${col}">
-            <span class="pdp-color-dot" data-name="${col}"></span>
-            <span>${col}</span>
-          </button>
-        `).join('');
-
-        swatchesContainer.querySelectorAll('.pdp-color-pill').forEach(pill => {
-          pill.addEventListener('click', function () {
-            swatchesContainer.querySelectorAll('.pdp-color-pill').forEach(p => p.classList.remove('selected'));
-            this.classList.add('selected');
-            selectedColor = this.getAttribute('data-color');
-            if (colorLabel) colorLabel.textContent = selectedColor;
-          });
-        });
+      // Helper: get live DB stock for a specific size (from variations) or totalStock
+      function getSizeStock(sz) {
+        if (window.getVariationStock) {
+          const st = window.getVariationStock(product, sz);
+          if (st !== null) return st;
+        }
+        const vars = Array.isArray(product.variations) ? product.variations : [];
+        if (vars.length > 0) {
+          const target = String(sz || '').trim().toUpperCase();
+          const matched = vars.filter(v => String(v.size || '').trim().toUpperCase() === target);
+          if (matched.length > 0) {
+            return matched.reduce((sum, v) => sum + Math.max(0, Number(v.stock) || 0), 0);
+          }
+          if (!target || target === 'ONE SIZE') {
+            return vars.reduce((sum, v) => sum + Math.max(0, Number(v.stock) || 0), 0);
+          }
+          return 0;
+        }
+        return typeof product.totalStock === 'number' ? Math.max(0, Number(product.totalStock)) : 99;
       }
 
-      // 8. Interactive Size Selectors
-      const sizes = product.sizes && product.sizes.length ? product.sizes : ['XS', 'S', 'M', 'L'];
-      let selectedSize = sizes[0];
+      function getQtyAlreadyInBag(sz) {
+        if (!window.getCart) return 0;
+        const targetSize = sz || 'One Size';
+        return window.getCart()
+          .filter(item => Number(item.id) === Number(product.id) && item.size === targetSize)
+          .reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+      }
+
+      // 8. Interactive Size Selectors with per-size DB stock
+      const sizes = product.sizes && product.sizes.length ? product.sizes : [];
+      // Default to first in-stock size if available
+      let selectedSize = sizes.find(s => getSizeStock(s) > 0) || sizes[0] || '';
       const sizePillsContainer = document.getElementById('pdp-size-pills');
+      const sizeBlock = document.getElementById('pdp-size-block');
+      const stockStatusEl = document.getElementById('pdp-stock-status');
+      const addBagBtn = document.getElementById('pdp-add-to-bag-btn');
+      const buyNowBtn = document.getElementById('pdp-buy-now-btn');
 
-      if (sizePillsContainer) {
-        sizePillsContainer.innerHTML = sizes.map((s, idx) => `
-          <button type="button" class="pdp-size-pill ${idx === 0 ? 'selected' : ''}" data-size="${s}">
-            ${s}
-          </button>
-        `).join('');
+      let quantity = 1;
+      const qtyVal = document.getElementById('pdp-qty-val');
+      const qtyMinus = document.getElementById('pdp-qty-minus');
+      const qtyPlus = document.getElementById('pdp-qty-plus');
+
+      function updateStockUI() {
+        const sizeStock = getSizeStock(selectedSize);
+        const inBag = getQtyAlreadyInBag(selectedSize);
+        const maxAddable = Math.max(0, sizeStock - inBag);
+
+        // Clamp quantity
+        if (maxAddable <= 0) {
+          quantity = 1;
+        } else if (quantity > maxAddable) {
+          quantity = maxAddable;
+        }
+        if (qtyVal) qtyVal.textContent = quantity;
+        if (qtyMinus) qtyMinus.disabled = quantity <= 1 || sizeStock <= 0;
+        if (qtyPlus) qtyPlus.disabled = maxAddable <= 0 || quantity >= maxAddable;
+
+        // Update stock text below sizes & in PRODUCT DETAILS accordion
+        const sizeLabel = selectedSize ? ` (${selectedSize})` : '';
+        let stockText = '';
+        let statusClass = 'is-in';
+        if (sizeStock <= 0) {
+          stockText = `Out of Stock${sizeLabel}`;
+          statusClass = 'is-out';
+        } else if (sizeStock <= 3) {
+          stockText = `In Stock — Only ${sizeStock} left${sizeLabel}`;
+          statusClass = 'is-low';
+        } else {
+          stockText = `In Stock — ${sizeStock} available${sizeLabel}`;
+          statusClass = 'is-in';
+        }
+        if (inBag > 0 && sizeStock > 0) {
+          stockText += ` • ${inBag} in your bag`;
+        }
+
+        if (stockStatusEl) {
+          stockStatusEl.textContent = stockText;
+          stockStatusEl.className = `pdp-stock-status ${statusClass}`;
+        }
+        setDetailRow('pdp-detail-stock', stockText);
+
+        // Update ADD TO BAG and BUY NOW button states
+        if (addBagBtn) {
+          if (sizeStock <= 0) {
+            addBagBtn.disabled = true;
+            addBagBtn.innerHTML = 'OUT OF STOCK';
+          } else if (maxAddable <= 0) {
+            addBagBtn.disabled = true;
+            addBagBtn.innerHTML = 'MAX STOCK IN BAG';
+          } else {
+            addBagBtn.disabled = false;
+            addBagBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg> ADD TO BAG`;
+          }
+        }
+        if (buyNowBtn) {
+          buyNowBtn.disabled = sizeStock <= 0;
+        }
+      }
+
+      if (sizes.length === 0 && sizeBlock) {
+        sizeBlock.style.display = 'none';
+      } else if (sizePillsContainer) {
+        sizePillsContainer.innerHTML = sizes.map(s => {
+          const st = getSizeStock(s);
+          const isSel = s === selectedSize;
+          return `
+            <button type="button" class="pdp-size-pill ${isSel ? 'selected' : ''} ${st <= 0 ? 'out-of-stock' : ''}" data-size="${s}" title="${st <= 0 ? 'Out of stock' : st + ' in stock'}">
+              ${s}
+            </button>
+          `;
+        }).join('');
 
         sizePillsContainer.querySelectorAll('.pdp-size-pill').forEach(pill => {
           pill.addEventListener('click', function () {
             sizePillsContainer.querySelectorAll('.pdp-size-pill').forEach(p => p.classList.remove('selected'));
             this.classList.add('selected');
             selectedSize = this.getAttribute('data-size');
+            quantity = 1;
+            updateStockUI();
           });
         });
       }
 
       // 9. Quantity Selector
-      let quantity = 1;
-      const qtyVal = document.getElementById('pdp-qty-val');
-      const qtyMinus = document.getElementById('pdp-qty-minus');
-      const qtyPlus = document.getElementById('pdp-qty-plus');
-
       if (qtyMinus && qtyVal) {
-        qtyMinus.addEventListener('click', () => {
+        qtyMinus.onclick = () => {
           if (quantity > 1) {
             quantity--;
-            qtyVal.textContent = quantity;
+            updateStockUI();
           }
-        });
+        };
       }
       if (qtyPlus && qtyVal) {
-        qtyPlus.addEventListener('click', () => {
-          quantity++;
-          qtyVal.textContent = quantity;
-        });
+        qtyPlus.onclick = () => {
+          const sizeStock = getSizeStock(selectedSize);
+          const maxAddable = Math.max(0, sizeStock - getQtyAlreadyInBag(selectedSize));
+          if (quantity < maxAddable) {
+            quantity++;
+            updateStockUI();
+          } else if (window.showToast) {
+            window.showToast(`Only ${sizeStock} unit${sizeStock === 1 ? '' : 's'} available in stock${selectedSize ? ' for ' + selectedSize : ''}.`, 'error');
+          }
+        };
       }
 
       // 10. Add to Bag
-      const addBagBtn = document.getElementById('pdp-add-to-bag-btn');
       if (addBagBtn) {
-        addBagBtn.addEventListener('click', () => {
+        addBagBtn.onclick = () => {
           if (window.addToCart) {
-            window.addToCart(product.id, selectedSize, selectedColor, quantity);
+            const added = window.addToCart(product.id, selectedSize || 'One Size', 'Default', quantity);
+            if (added) updateStockUI();
           } else {
             alert(`Added ${quantity} × ${product.name} to bag.`);
           }
-        });
+        };
       }
+
+      // 10b. Buy Now -> Add item (if not already maxed) and direct to Payment Gateway / Checkout
+      if (buyNowBtn) {
+        buyNowBtn.onclick = () => {
+          const sizeStock = getSizeStock(selectedSize);
+          if (sizeStock <= 0) {
+            if (window.showToast) window.showToast('This size is currently out of stock.', 'error');
+            return;
+          }
+          const inBag = getQtyAlreadyInBag(selectedSize);
+          if (inBag < sizeStock && window.addToCart) {
+            window.addToCart(product.id, selectedSize || 'One Size', 'Default', quantity);
+          }
+          window.location.href = 'checkout.html';
+        };
+      }
+
+      updateStockUI();
 
       // 11. Wishlist Button Sync & Toggle
       const wishBtn = document.getElementById('pdp-wishlist-toggle');
@@ -700,25 +872,94 @@
         });
       }
 
-      // 14. Write Review Modal Controls
+      // Helper to check if customer has an active account session
+      function getLoggedInCustomer() {
+        try {
+          if (typeof window.getCurrentUser === 'function') {
+            const u = window.getCurrentUser();
+            if (u && u.email) return u;
+          }
+          if (localStorage.getItem('noahvelle_session') && localStorage.getItem('noahvelle_user')) {
+            const u = JSON.parse(localStorage.getItem('noahvelle_user'));
+            if (u && u.email) return u;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      // 14. Write Review & Account Required Modal Controls
       const writeReviewBtn = document.getElementById('btn-write-review');
       const reviewModal = document.getElementById('write-review-modal');
       const reviewClose = document.getElementById('write-review-close');
       const reviewForm = document.getElementById('write-review-form');
+      const authModal = document.getElementById('auth-required-modal');
+      const authClose = document.getElementById('auth-required-close');
+      const authCancel = document.getElementById('auth-required-cancel');
+      const authLoginLink = document.getElementById('auth-required-login-link');
 
-      if (writeReviewBtn && reviewModal) {
+      if (authLoginLink) {
+        const currentUrl = encodeURIComponent(window.location.pathname + window.location.search);
+        authLoginLink.href = `login.html?redirect=${currentUrl}`;
+      }
+
+      function closeAuthModal() {
+        if (authModal) {
+          authModal.classList.remove('open', 'active', 'is-open');
+          document.body.style.overflow = '';
+        }
+      }
+
+      if (writeReviewBtn && writeReviewBtn.dataset.bound !== '1') {
+        writeReviewBtn.dataset.bound = '1';
         writeReviewBtn.addEventListener('click', () => {
-          reviewModal.classList.add('open', 'active', 'is-open');
-          document.body.style.overflow = 'hidden';
+          const user = getLoggedInCustomer();
+          if (!user) {
+            // Popup notification: user needs an account
+            if (authModal) {
+              authModal.classList.add('open', 'active', 'is-open');
+              document.body.style.overflow = 'hidden';
+            } else if (window.showToast) {
+              window.showToast('Please sign in or create an account to write a review.', 'error');
+            }
+            return;
+          }
+          // User is signed in -> prefill name & open review modal
+          const nameInput = document.getElementById('review-name');
+          if (nameInput && !nameInput.value.trim()) {
+            const fullName = [user.firstName || user.first_name || '', user.lastName || user.last_name || ''].filter(Boolean).join(' ').trim();
+            nameInput.value = fullName || user.email.split('@')[0];
+          }
+          if (reviewModal) {
+            reviewModal.classList.add('open', 'active', 'is-open');
+            document.body.style.overflow = 'hidden';
+          }
         });
       }
-      if (reviewClose && reviewModal) {
+
+      if (authClose && authClose.dataset.bound !== '1') {
+        authClose.dataset.bound = '1';
+        authClose.addEventListener('click', closeAuthModal);
+      }
+      if (authCancel && authCancel.dataset.bound !== '1') {
+        authCancel.dataset.bound = '1';
+        authCancel.addEventListener('click', closeAuthModal);
+      }
+      if (authModal && authModal.dataset.bound !== '1') {
+        authModal.dataset.bound = '1';
+        authModal.addEventListener('click', (e) => {
+          if (e.target === authModal) closeAuthModal();
+        });
+      }
+
+      if (reviewClose && reviewModal && reviewClose.dataset.bound !== '1') {
+        reviewClose.dataset.bound = '1';
         reviewClose.addEventListener('click', () => {
           reviewModal.classList.remove('open', 'active', 'is-open');
           document.body.style.overflow = '';
         });
       }
-      if (reviewModal) {
+      if (reviewModal && reviewModal.dataset.bound !== '1') {
+        reviewModal.dataset.bound = '1';
         reviewModal.addEventListener('click', (e) => {
           if (e.target === reviewModal) {
             reviewModal.classList.remove('open', 'active', 'is-open');
@@ -727,69 +968,157 @@
         });
       }
 
-      // 15. Reviews Rendering
+      // 15. Live DB Reviews Rendering (Max 5 admin-selected/approved reviews)
       const reviewsList = document.getElementById('pdp-reviews-list');
-      const reviews = (window.getProductReviews && window.getProductReviews(product.id)) || [];
 
-      if (reviewsList) {
-        reviewsList.innerHTML = reviews.map(r => `
-          <div class="pdp-review-card">
-            <div class="review-card-top">
-              <span class="review-stars">${'★'.repeat(Math.floor(r.rating))}</span>
-              <span class="review-date">${r.date}</span>
-            </div>
-            <h4 class="review-title">${r.title}</h4>
-            <p class="review-comment">"${r.comment}"</p>
-            <div class="review-author-meta">
-              <span class="review-author-name">${r.author}</span>
-              ${r.verified ? '<span class="verified-badge">✓ Verified Atelier Client</span>' : ''}
-              <span class="review-fit-tag">Fit: ${r.fit}</span>
-            </div>
-          </div>
-        `).join('');
+      function escHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
-      if (reviewForm) {
-        reviewForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const name = document.getElementById('review-name').value;
-          const headline = document.getElementById('review-headline').value;
-          const body = document.getElementById('review-body').value;
-          const rating = parseInt(document.getElementById('review-rating').value, 10);
-
-          if (window.NoahvelleAPI && typeof window.NoahvelleAPI.submitReview === 'function') {
-            const user = window.getCurrentUser ? window.getCurrentUser() : null;
-            await window.NoahvelleAPI.submitReview({
-              product_id: product.id,
-              reviewer_name: name,
-              reviewer_email: user ? user.email : 'client@noahvelle.com',
-              rating: rating,
-              title: headline,
-              comment: body
-            });
+      async function loadAndRenderReviews(pid) {
+        if (!reviewsList) return;
+        try {
+          let json = null;
+          if (window.NoahvelleAPI && typeof window.NoahvelleAPI.getProductReviews === 'function') {
+            json = await window.NoahvelleAPI.getProductReviews(pid);
+          } else {
+            const res = await fetch(`../backend/api/reviews.php?product_id=${encodeURIComponent(pid)}`);
+            json = await res.json();
           }
 
-          const newCard = document.createElement('div');
-          newCard.className = 'pdp-review-card';
-          newCard.innerHTML = `
-            <div class="review-card-top">
-              <span class="review-stars">${'★'.repeat(rating)}</span>
-              <span class="review-date">Just now</span>
-            </div>
-            <h4 class="review-title">${headline}</h4>
-            <p class="review-comment">"${body}"</p>
-            <div class="review-author-meta">
-              <span class="review-author-name">${name}</span>
-              <span class="verified-badge">✓ Verified Client</span>
-              <span class="review-fit-tag">Fit: True to Size</span>
-            </div>
-          `;
+          if (!json || json.status !== 'success') return;
 
-          if (reviewsList) reviewsList.prepend(newCard);
-          if (reviewModal) reviewModal.classList.remove('open', 'active', 'is-open');
-          document.body.style.overflow = '';
-          reviewForm.reset();
-          if (window.showToast) window.showToast('Thank you for submitting your atelier review!', 'success');
+          const reviews = json.data || [];
+          const summary = json.summary || { total: 0, average: 5.0, breakdown: {} };
+          const total = Number(summary.total || 0);
+          const avg = total > 0 ? Number(summary.average || 5.0).toFixed(1) : '5.0';
+
+          // Update summary numbers
+          if (ratingNum) ratingNum.textContent = avg;
+          if (reviewsCount) reviewsCount.textContent = `(${total} ${total === 1 ? 'review' : 'reviews'})`;
+          if (scoreBig) scoreBig.textContent = avg;
+          if (scoreTotal) scoreTotal.textContent = total;
+          if (starsEl) {
+            const full = Math.round(Number(avg));
+            starsEl.textContent = '★'.repeat(full) + '☆'.repeat(5 - full);
+          }
+          if (scoreStars) {
+            const full = Math.round(Number(avg));
+            scoreStars.textContent = '★'.repeat(full) + '☆'.repeat(5 - full);
+          }
+
+          // Update breakdown bars
+          const bd = summary.breakdown || {};
+          for (let star = 1; star <= 5; star++) {
+            const cnt = Number(bd[String(star)] || 0);
+            const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
+            const fillEl = document.getElementById(`bar-fill-${star}`);
+            const pctEl = document.getElementById(`bar-pct-${star}`);
+            if (fillEl) fillEl.style.width = `${pct}%`;
+            if (pctEl) pctEl.textContent = `${pct}%`;
+          }
+
+          if (reviews.length === 0) {
+            reviewsList.innerHTML = `
+              <div class="pdp-review-card" style="text-align: center; padding: 36px 24px; color: #756d63;">
+                <p style="margin: 0; font-size: 0.95rem;">No client reviews yet for this piece. Sign in and be the first to share your experience.</p>
+              </div>`;
+            return;
+          }
+
+          reviewsList.innerHTML = reviews.slice(0, 5).map(r => {
+            const ratingVal = Math.max(1, Math.min(5, Math.floor(Number(r.rating) || 5)));
+            const dateStr = r.created_at
+              ? new Date(r.created_at.replace(' ', 'T')).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+              : '';
+            return `
+              <div class="pdp-review-card">
+                <div class="review-card-top">
+                  <span class="review-stars">${'★'.repeat(ratingVal)}${'☆'.repeat(5 - ratingVal)}</span>
+                  <span class="review-date">${escHtml(dateStr)}</span>
+                </div>
+                ${r.title ? `<h4 class="review-title">${escHtml(r.title)}</h4>` : ''}
+                <p class="review-comment">"${escHtml(r.comment)}"</p>
+                <div class="review-author-meta">
+                  <span class="review-author-name">${escHtml(r.reviewer_name)}</span>
+                  ${Number(r.is_verified_purchase) === 1 ? '<span class="verified-badge">✓ Verified Atelier Client</span>' : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+        } catch (err) {
+          // Keep graceful state
+        }
+      }
+
+      loadAndRenderReviews(product.id);
+
+      if (reviewForm && reviewForm.dataset.bound !== '1') {
+        reviewForm.dataset.bound = '1';
+        reviewForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const user = getLoggedInCustomer();
+          if (!user) {
+            if (reviewModal) reviewModal.classList.remove('open', 'active', 'is-open');
+            if (authModal) {
+              authModal.classList.add('open', 'active', 'is-open');
+              document.body.style.overflow = 'hidden';
+            }
+            return;
+          }
+
+          const name = document.getElementById('review-name').value.trim();
+          const headline = document.getElementById('review-headline').value.trim();
+          const body = document.getElementById('review-body').value.trim();
+          const rating = parseInt(document.getElementById('review-rating').value, 10);
+          const activeId = parseInt(new URLSearchParams(window.location.search).get('id'), 10) || product.id;
+
+          try {
+            let res;
+            if (window.NoahvelleAPI && typeof window.NoahvelleAPI.submitReview === 'function') {
+              res = await window.NoahvelleAPI.submitReview({
+                product_id: activeId,
+                reviewer_name: name,
+                reviewer_email: user.email,
+                rating: rating,
+                title: headline,
+                comment: body
+              });
+            } else {
+              const r = await fetch('../backend/api/reviews.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                  product_id: activeId,
+                  reviewer_name: name,
+                  reviewer_email: user.email,
+                  rating: rating,
+                  title: headline,
+                  comment: body
+                })
+              });
+              res = await r.json();
+            }
+
+            if (res && res.status === 'success') {
+              if (reviewModal) reviewModal.classList.remove('open', 'active', 'is-open');
+              document.body.style.overflow = '';
+              reviewForm.reset();
+              if (window.showToast) window.showToast('Thank you for submitting your atelier review!', 'success');
+              await loadAndRenderReviews(activeId);
+            } else if (res && res.require_account) {
+              if (reviewModal) reviewModal.classList.remove('open', 'active', 'is-open');
+              if (authModal) {
+                authModal.classList.add('open', 'active', 'is-open');
+                document.body.style.overflow = 'hidden';
+              }
+            } else {
+              if (window.showToast) window.showToast((res && res.message) || 'Could not submit review.', 'error');
+            }
+          } catch (err) {
+            if (window.showToast) window.showToast('Error submitting review. Please try again.', 'error');
+          }
         });
       }
 
